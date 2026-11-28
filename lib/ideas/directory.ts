@@ -1,9 +1,7 @@
 import "server-only";
 import { listIdeas, countIdeas } from "@/lib/db/ideas-db";
 import { getProfileFavorites } from "@/lib/favorites/store";
-import { getProfileById } from "@/lib/db/profile";
 import { listIdeaProgress } from "@/lib/db/idea-progress-db";
-import { notionSlugsAtStage } from "./notion-stages";
 import { effectiveIdeaStages, type StageSnapshot } from "./effective-stages";
 import type { DirectoryOptions } from "./directory-options";
 
@@ -12,14 +10,10 @@ export async function ideasDirectory(options: DirectoryOptions, userId?: string,
   let includeSlugs: string[] | undefined = options.saved ? favorites : undefined;
   let excludeSlugs: string[] | undefined;
   if (options.stage) {
-    let matches: string[];
-    if (userId && (await getProfileById(userId))?.role === "admin") matches = await notionSlugsAtStage(options.stage);
-    else {
-      const progress = userId ? await listIdeaProgress(userId) : [];
-      matches = progress.filter(p => options.stage === "none" || p.status === options.stage).map(p => p.slug);
-      if (options.stage === "none") excludeSlugs = matches;
-    }
-    if (!excludeSlugs) includeSlugs = includeSlugs ? includeSlugs.filter(slug => matches.includes(slug)) : matches;
+    const progress = userId ? await listIdeaProgress(userId) : [];
+    const matches = progress.filter(p => options.stage === "none" || p.status === options.stage).map(p => p.slug);
+    if (options.stage === "none") excludeSlugs = matches;
+    else includeSlugs = includeSlugs ? includeSlugs.filter(slug => matches.includes(slug)) : matches;
   }
   const filters = { search: options.q || undefined, featuredOnly: options.featured, includeSlugs, excludeSlugs };
   const total = await countIdeas(filters);

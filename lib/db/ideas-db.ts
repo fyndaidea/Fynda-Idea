@@ -113,7 +113,6 @@ export async function listIdeas(options?: {
   sortBy?: import("@/lib/ideas/directory-options").IdeaSort;
   includeSlugs?: string[];
   excludeSlugs?: string[];
-  notionSyncPending?: boolean;
   ids?: string[];
 }) {
   const limit = options?.limit ?? 100;
@@ -125,7 +124,6 @@ export async function listIdeas(options?: {
     .offset(offset);
 
   if (options?.ids) q = options.ids.length ? q.where("id", "in", options.ids) : q.where(sql<boolean>`false`);
-  if (options?.notionSyncPending) q = q.whereRef("content_revision", ">", "notion_synced_revision");
 
   if (options?.favoriteSlugs?.length) {
     q = q.orderBy(sql<number>`case when slug in (${sql.join(options.favoriteSlugs)}) then 0 else 1 end`);
@@ -311,9 +309,3 @@ export async function deleteIdea(id: string) {
 }
 
 /** Acknowledge exactly the snapshot that was copied. Concurrent edits stay pending. */
-export async function acknowledgeIdeaNotionSync(id: string, revision: number) {
-  return getDb().updateTable("ideas")
-    .set({ notion_synced_revision: revision, notion_synced_at: new Date() })
-    .where("id", "=", id).where("content_revision", "=", revision)
-    .returning("id").executeTakeFirst();
-}

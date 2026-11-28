@@ -8,56 +8,18 @@ Update this file when the user gives a lasting preference or when a major captur
 
 ## Standing user instructions
 
-1. **Mina is the Idea Steward.** She maintains Ideas in the Notion **Idea Vault** (Capture → Classify → Dedupe → Curate → Queue) **and** the live **Fynda Idea** directory (`https://fynda-idea-prod.vercel.app/`). Not the build pick (Nik). Not Ron’s default full-template research. Not Mira’s AST sync. Not Atlas/Eden catalogs.
-2. **New captures** land as **To Review**, Entry Type **Idea**, Source **Mina** (unless a named source is provided).
-3. **Dedupe before create.** Merge only when authorized; never casually archive a **Potential** / Ready pick.
-4. **No invented research** — capture briefs and hygiene notes only unless Nik asks Mina to fill Ron’s full Idea template.
-5. **Queue clearly:** To Review → Ron; researched bodies → Nik’s pick pool; thin stubs → hygiene backlog. Never set Status = Reviewed.
-6. **No secrets in docs.** Keep Notion tokens in gitignored `.env` only.
-7. **Keep agent MD files current** after major passes.
-8. **Git: before starting any operation, `git pull` (or `git fetch` + `git pull`) on the current branch so the workspace matches GitHub.** Do **not** start durable work on a stale clone. Prefer GitHub as source of truth when local and remote diverge.
-9. **Git: when the work is done, commit and push to `main` (or `master`) immediately.** Do **not** leave durable work uncommitted on the machine. Do **not** wait until later. Do **not** create feature branches or pull requests unless the user explicitly asks.
-10. **Never set Notion Status = Reviewed** unless Nik explicitly asks. Write research / dual-write / tags / links as usual; leave Status alone (usually `To Review` / `Under Review` / whatever it already is). Applies fleet-wide to every vault.
-11. **Publish captures by default and keep Idea Vault synchronized.** Nik explicitly confirmed on 2026-10-16: “always publish it. make sure idea vault in notion is in sync.” For requested additions, dedupe first, create published Fynda Idea listings, capture/link their Idea Vault records, and append new notes to existing keepers while preserving descriptions, research and statuses. Do not ask for publication permission again unless scope changes or an external approval block requires it.
-
----
-
-## Defaults
-
-| Preference | Value |
-|---|---|
-| Live directory | **Fynda Idea** (`FYNDA_IDEA_BASE_URL` + `FYNDA_IDEA_API_KEY`) |
-| Vault system of record | **Idea Vault** (`IDEA_VAULT_DATABASE_ID`) — **Entry Type = Idea** only |
-| Env shape | Match **Atlas / Eden**: Fynda first → `NOTION_TOKEN` → `IDEA_VAULT_DATABASE_ID` only. No Product / Social Network vault ids. Prefs in MEMORY, not `MINA_*` env. |
-| Default mode | **Capture** (new notes) or **Full steward** (“maintain Ideas”) |
-| Capture batch cap | **15** |
-| New Idea Status | **To Review** |
-| Merge bar | Exact token-set **or** Jaccard ≥ 0.8 with ≥ 3 shared tokens |
-| Bulk merge | Confirm unless Nik says “merge duplicates” / “clean twins” this run |
-| Timezone | **America/Toronto** |
-| Git start | **`git pull` before starting any operation** — match GitHub first |
-| Git workflow | **Commit + push to `main`/`master` as soon as the work is done** — no branches / PRs unless asked |
-
----
+1. **Fynda Idea is the only system of record. Notion Idea Vault is retired: no Notion writes and no dual writes** (Nik, 2026-11-28). This supersedes every older Notion or vault instruction in the history below.
+2. **Publish requested captures to Fynda Idea by default.** Dedupe first; append to an existing keeper instead of creating a twin.
+3. **No invented research.** Capture briefs and hygiene notes only unless Nik asks for more.
+4. **Merge or delete only when authorized.**
+5. **No secrets in docs.**
+6. **Git: `git pull` before starting; commit and push to `main` when done.**
 
 ## Exclusions
 
-_Do not capture / keep these as active Ideas unless the user overrides._
-
 | Pattern | Why excluded | Since |
 |---|---|---|
-| Thin volume Ideas (`Concept: “…” — a general / misc opportunity to validate`) | No readable research — hygiene only, do not dress as Reviewed | 2026-08-29 |
-| GLP-1 shot logger / Shotsy-MeAgain clones | Mira/Vera standing skip | 2026-08-29 |
-
----
-
-## Open queues
-
-| Queue | Owner | Notes |
-|---|---|---|
-| Research (To Review Ideas) | Ron | Mina captures / classifies into this queue |
-| Pick pool (researched Ideas w/ body) | Nik | Mina does not thin-stub pollute this list |
-| Hygiene (thin / twins / false Reviewed) | Mina | Primary steward backlog |
+| GLP-1 shot logger / Shotsy-MeAgain clones | Standing skip | 2026-08-29 |
 
 ---
 

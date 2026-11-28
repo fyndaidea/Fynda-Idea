@@ -189,7 +189,6 @@ function IdeaMoreDetails({ idea, canEdit, editing, onEdit }: { idea: Idea | null
       </aside>
     );
   }
-  const syncPending = idea.contentRevision > idea.notionSyncedRevision;
   const facts = [
     { label: "Category", value: idea.categories?.join(" / ") || "Uncategorized" },
     { label: "Added by", value: idea.authorName?.trim() || "Not recorded" },
@@ -216,11 +215,6 @@ function IdeaMoreDetails({ idea, canEdit, editing, onEdit }: { idea: Idea | null
         <dl className="ideas-aside-facts">
           {facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
         </dl>
-        {canEdit ? (
-          <p role="status" className={`idea-sync-status${syncPending ? " idea-sync-status--pending" : ""}`}>
-            {syncPending ? <><span className="idea-sync-dot" aria-hidden />Updated — pending Notion sync</> : "No pending Notion changes"}
-          </p>
-        ) : null}
       </div>
       <div className="ideas-aside-block">
         <h3>Key points</h3>

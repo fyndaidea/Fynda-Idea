@@ -10,7 +10,7 @@ import { IDEA_PROGRESS_STATUSES, isIdeaProgressStatus } from "../lib/ideas/progr
 import { ideaSectionEditSchema } from "../lib/ideas/section-edit";
 import { ideaBodySections, replaceIdeaBodySection } from "../components/directory/idea-outline";
 
-test("personal stages use the verified Notion names", () => {
+test("personal stages use the fixed stage names", () => {
   assert.equal(IDEA_PROGRESS_STATUSES.length, 13);
   assert.ok(isIdeaProgressStatus("🔥Ready for build"));
   assert.ok(isIdeaProgressStatus("To Review"));

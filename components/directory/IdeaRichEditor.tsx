@@ -12,7 +12,7 @@ import {
 import "./idea-rich-editor.css";
 
 /**
- * WYSIWYG editor for an idea's Markdown body. The body stays Markdown on disk (Notion sync and agents
+ * WYSIWYG editor for an idea's Markdown body. The body stays Markdown on disk (agents
  * write it), so onChange only fires for real edits — an untouched body is never re-serialized.
  */
 export default function IdeaRichEditor({

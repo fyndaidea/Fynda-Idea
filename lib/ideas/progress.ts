@@ -1,4 +1,4 @@
-// Matches Idea Vault's Status schema (data source ed0807f3-3673-82d5-9589-07793eed341c), verified 2026-10-17.
+// The fixed set of idea stages.
 export const IDEA_PROGRESS_GROUPS = [
   { name: "Review & selection", options: ["Raw", "To Review", "Under Review", "Reviewed", "Analyzed", "Potential", "🔥Ready for build"] },
   { name: "In progress", options: ["In Progress", "MVP / Build"] },

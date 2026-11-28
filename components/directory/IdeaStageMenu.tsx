@@ -13,14 +13,13 @@ function stageColor(status: IdeaProgressStatus | null) {
 
 
 /** A top-layer menu stays above both cards and the native idea-preview dialog. */
-export function IdeaStageMenu({ status, ready, busy, onChange, allowClear = true }: {
-  allowClear?: boolean;
+export function IdeaStageMenu({ status, ready, busy, onChange }: {
   status: IdeaProgressStatus | null;
   ready: boolean;
   busy: boolean;
   onChange: (status: IdeaProgressStatus | null) => void;
 }) {
-  const options: (IdeaProgressStatus | null)[] = allowClear ? [...IDEA_PROGRESS_STATUSES, null] : [...IDEA_PROGRESS_STATUSES];
+  const options: (IdeaProgressStatus | null)[] = [...IDEA_PROGRESS_STATUSES, null];
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -124,7 +123,7 @@ export function IdeaStageMenu({ status, ready, busy, onChange, allowClear = true
         <div className="idea-stage-group-heading" aria-hidden>{group.name}</div>
         {group.options.map((value) => option(value, options.indexOf(value)))}
       </div>)}
-      {allowClear ? option(null, options.length - 1) : null}
+      {option(null, options.length - 1)}
     </div>
   </>;
 }

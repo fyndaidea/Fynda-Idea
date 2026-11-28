@@ -82,7 +82,7 @@ export default function IdeaEditorClient({ mode, idea, categories, returnToIdea 
         throw new Error(data.error || "Save failed");
       }
       const data = await res.json();
-      toast.success(data.idea.content_revision > data.idea.notion_synced_revision ? "Saved — pending Notion sync" : "Saved");
+      toast.success("Saved");
       router.push(returnToIdea && data.idea.status === "published" ? `/ideas/${encodeURIComponent(data.idea.slug)}?layout=${ideaLayout}` : "/admin/ideas");
       router.refresh();
     } catch (err) {
@@ -220,7 +220,6 @@ export default function IdeaEditorClient({ mode, idea, categories, returnToIdea 
         </div>
       </fieldset>
 
-      <p className="text-xs text-[color:var(--muted)]">Content changes are marked as updated and queued for Notion. Ask Mina to sync when you’re ready.</p>
       {returnToIdea ? <a className="mr-4 text-sm underline" href={`/ideas/${idea!.slug}?layout=${ideaLayout}`}>Cancel</a> : null}
       <button type="submit" disabled={busy} className={adminBtnPrimaryClass}>
         {busy ? "Saving…" : "Save"}

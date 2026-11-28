@@ -46,6 +46,6 @@ export function IdeaSectionEditor({ idea, section, heading, bodySource, transfor
       {section === "metadata" ? <><label>Added by<input autoFocus maxLength={500} value={author} onChange={(event) => setAuthor(event.target.value)} /></label><label>Tags (comma-separated)<input value={tags} onChange={(event) => setTags(event.target.value)} /></label><fieldset><legend>Categories</legend><div className="idea-category-options">{categories.map((category) => <label key={category.id}><input type="checkbox" checked={categoryIds.includes(category.id)} onChange={(event) => setCategoryIds((ids) => event.target.checked ? [...ids, category.id] : ids.filter((id) => id !== category.id))} />{category.name}</label>)}</div></fieldset></> : null}
     </fieldset>
     {error ? <p role="alert">{error}</p> : null}
-    <div className="idea-editor-footer"><span>Saves are marked for Notion sync.</span><button type="button" className="idea-secondary-button" disabled={busy} onClick={onCancel}>Cancel</button><button type="submit" className="idea-save-section" disabled={busy}>{busy ? "Saving…" : "Save section"}</button></div>
+    <div className="idea-editor-footer"><button type="button" className="idea-secondary-button" disabled={busy} onClick={onCancel}>Cancel</button><button type="submit" className="idea-save-section" disabled={busy}>{busy ? "Saving…" : "Save section"}</button></div>
   </form>;
 }
