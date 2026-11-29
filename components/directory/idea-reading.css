@@ -23,3 +23,9 @@
   .idea-reading-title { font-size:24px; }
   .idea-reading .docs-markdown { font-size:17px; }
 }
+
+/* Figures and tables inside a write-up. */
+.idea-reading .docs-markdown img { display:block; max-width:100%; height:auto; border:1px solid var(--card-border); border-radius:8px; background:#fff; }
+.idea-reading .docs-markdown table { display:block; width:100%; overflow-x:auto; font-family:var(--font-sans); font-size:13px; line-height:1.5; border-collapse:collapse; }
+.idea-reading .docs-markdown :is(th,td) { padding:8px 10px; border:1px solid var(--card-border); text-align:left; vertical-align:top; }
+.idea-reading .docs-markdown th { color:var(--foreground); font-weight:600; background:var(--card-muted); }
