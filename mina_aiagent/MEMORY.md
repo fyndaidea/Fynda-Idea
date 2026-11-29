@@ -25,6 +25,10 @@ Update this file when the user gives a lasting preference or when a major captur
 
 ## Last pass
 
+### Sixteen idea notes (2026-11-29)
+
+- Published 13 new ideas (To review bucket) and appended 3 notes to existing keepers (virtual staging/interior design, physical AI/robotics, delivery company). Confirm the rice variety written as “Kalamauk”. [Capture](./captures/2026-11-29-sixteen-notes.md).
+
 ### Eight product references removed (2026-11-29)
 
 - Nik posted the ScrollShow / Vugola AI / App Store Pulse / Converti / Kling AI / Cannonball GTM / Comfrt / Zeely list in the wrong chat. All 8 ideas were deleted; catalog back to 1,413. Do not re-add unless asked. Use stages for buckets; do not add stage-like tags.
