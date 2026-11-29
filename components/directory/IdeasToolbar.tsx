@@ -12,11 +12,17 @@ export function IdeasToolbar({ options, total, signedIn, fullscreen, onToggleFul
   useEffect(() => {
     const close = (event: Event) => {
       if (event.type === "keydown" && (event as KeyboardEvent).key !== "Escape") return;
-      if (event.type === "pointerdown" && root.current?.contains(event.target as Node)) return;
-      root.current?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach(detail => { detail.open = false; if (event.type === "keydown") detail.querySelector("summary")?.focus(); });
+      root.current?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach(detail => {
+        // Only the dropdown itself counts as inside: the rest of the toolbar row closes it too.
+        if (event.type !== "keydown" && detail.contains(event.target as Node)) return;
+        detail.open = false;
+        if (event.type === "keydown") detail.querySelector("summary")?.focus();
+      });
     };
-    document.addEventListener("pointerdown", close); document.addEventListener("keydown", close);
-    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", close); };
+    // Capture phase, so content that stops propagation cannot swallow the click. focusin covers keyboard users leaving the panel.
+    const events = ["pointerdown", "focusin", "keydown"] as const;
+    events.forEach(type => document.addEventListener(type, close, true));
+    return () => events.forEach(type => document.removeEventListener(type, close, true));
   }, []);
   const closeMenu = (target: HTMLElement) => { const detail = target.closest("details"); if (detail) { detail.open = false; detail.querySelector("summary")?.focus(); } };
   return <div ref={root} className={compact ? "ideas-toolbar ideas-toolbar--icons" : "ideas-toolbar"}>
