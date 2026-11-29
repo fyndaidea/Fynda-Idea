@@ -27,7 +27,7 @@ Update this file when the user gives a lasting preference or when a major captur
 
 ### Eight product references (2026-11-29)
 
-- Published 8 new ideas, featured ScrollShow and Vugola AI, tagged Vugola AI **Ready for build**. Catalog 1,421. [Capture](./captures/2026-11-29-eight-products.md).
+- Published 8 new ideas, featured ScrollShow and Vugola AI, moved Vugola AI to the **Ready to build** bucket. Use stages for buckets; do not add stage-like tags. Catalog 1,421. [Capture](./captures/2026-11-29-eight-products.md).
 
 ### Health product placeholder (2026-11-25)
 

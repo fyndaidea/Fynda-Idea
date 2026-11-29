@@ -1,6 +1,6 @@
 # Eight product references — November 29, 2026
 
-**8 supplied notes → 8 new published ideas.** All set to **To Review**. Featured: ScrollShow and Vugola AI. Vugola AI also tagged **Ready for build**. Catalog: **1,421**.
+**8 supplied notes → 8 new published ideas.** All set to **To Review**. Featured: ScrollShow and Vugola AI. Vugola AI moved to the **Ready to build** bucket (stage, not a tag). Catalog: **1,421**.
 
 | Note | Idea | Featured |
 | --- | --- | --- |
