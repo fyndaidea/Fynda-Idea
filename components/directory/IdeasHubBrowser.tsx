@@ -4,7 +4,6 @@ import { Search, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useFavoritesContext } from "@/components/favorites/FavoritesProvider";
 import { IdeaCard, IdeaCardSkeleton } from "@/components/directory/IdeaCard";
-import { IdeaBuckets } from "@/components/directory/IdeaBuckets";
 import { useSearchParams } from "next/navigation";
 import { parseDirectoryOptions, compareDirectoryIdeas, type DirectoryOptions } from "@/lib/ideas/directory-options";
 import type { DirectoryBuckets } from "@/lib/ideas/directory";
@@ -240,8 +239,6 @@ export function IdeasHubBrowser({
         {view === "split" ? <p className="ideas-split-heading">Ideas</p> : searchBox("w-full sm:max-w-sm")}
         <IdeasToolbar options={options} total={total} signedIn={Boolean(userId)} fullscreen={fullscreen || covered} onToggleFullscreen={toggleFullscreen} onChange={change} />
       </div>
-
-      {userId ? <IdeaBuckets value={bucket} onChange={(next) => change({ bucket: next })} /> : null}
 
       <div ref={resultsRef} className={`ideas-results-viewport ideas-results-viewport--${view}`}>
       {!noResults ? <div ref={gridRef} aria-busy={busy} aria-label={view === "split" ? undefined : "Ideas"} className={view === "split" || view === "table" ? "ideas-results-fill relative" : view === "list" ? "relative ideas-results--list" : "relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"}>

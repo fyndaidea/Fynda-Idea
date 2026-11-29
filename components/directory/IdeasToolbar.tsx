@@ -2,6 +2,7 @@
 
 import { ArrowDownWideNarrow, Check, Columns2, LayoutGrid, List, Maximize2, Minimize2, SlidersHorizontal, Table2, X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
+import { IdeaBucketFilter } from "./IdeaBuckets";
 import { IDEA_SORTS, type DirectoryOptions } from "@/lib/ideas/directory-options";
 
 export function IdeasToolbar({ options, total, signedIn, fullscreen, onToggleFullscreen, onChange }: { options: DirectoryOptions; total: number; signedIn: boolean; fullscreen: boolean; onToggleFullscreen: () => void; onChange: (patch: Partial<DirectoryOptions>) => void }) {
@@ -26,7 +27,7 @@ export function IdeasToolbar({ options, total, signedIn, fullscreen, onToggleFul
         <div className="ideas-panel-title"><strong>Filter ideas</strong><button type="button" onClick={() => onChange({ bucket: "", saved: false, featured: false })}>Reset</button></div>
         <label className="ideas-check"><input type="checkbox" checked={options.saved} disabled={!signedIn} onChange={event => onChange({ saved: event.target.checked })} /> Favorites only</label>
         <label className="ideas-check"><input type="checkbox" checked={options.featured} onChange={event => onChange({ featured: event.target.checked })} /> Featured only</label>
-        {!signedIn ? <p className="ideas-filter-help">Sign in to filter by favorites or use buckets.</p> : null}
+        {signedIn ? <IdeaBucketFilter value={options.bucket} onChange={bucket => onChange({ bucket })} /> : <p className="ideas-filter-help">Sign in to filter by favorites or use buckets.</p>}
       </div>
     </details>
     <details className="ideas-control-popover" name={`${group}-tools`}>

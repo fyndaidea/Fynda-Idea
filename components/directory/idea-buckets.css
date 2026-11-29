@@ -1,13 +1,8 @@
-.idea-buckets { display:flex; flex-shrink:0; align-items:center; gap:4px; overflow-x:auto; scrollbar-width:none; margin-bottom:12px; }
-.ideas-workspace--split .idea-buckets { margin:0; padding:8px 16px; border-bottom:1px solid var(--card-border); background:var(--card); }
-.idea-buckets > button { display:inline-flex; flex-shrink:0; align-items:center; gap:7px; height:32px; padding:0 12px; border:1px solid var(--card-border); border-radius:9999px; color:var(--muted); font-size:12px; font-weight:550; white-space:nowrap; cursor:pointer; }
-.idea-buckets > button:hover { color:var(--foreground); }
-.idea-buckets > button span { color:var(--muted-2); font-variant-numeric:tabular-nums; }
-.idea-buckets > button[aria-pressed=true] { border-color:var(--foreground); background:var(--foreground); color:var(--background); }
-.idea-buckets > button[aria-pressed=true] span { color:inherit; opacity:.7; }
-.idea-buckets > .idea-bucket-new { border-style:dashed; }
-.idea-buckets > .idea-bucket-action { border-color:transparent; padding:0 8px; }
-.idea-buckets .idea-bucket-form { flex-shrink:0; }
+.idea-bucket-count { color:var(--muted-2); font-size:11px; font-variant-numeric:tabular-nums; }
+.idea-bucket-manage { display:grid; gap:8px; padding:8px; }
+.idea-bucket-manage > div { display:flex; justify-content:space-between; gap:8px; }
+.idea-bucket-manage > div button { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:12px; cursor:pointer; }
+.idea-bucket-manage > div button:hover { color:var(--foreground); }
 
 .idea-bucket-panel { display:grid; gap:8px; }
 .idea-move { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
@@ -28,4 +23,4 @@
 .idea-bucket-login { color:var(--muted); font-size:13px; text-decoration:underline; }
 .idea-bucket-compact { min-width:0; }
 .idea-bucket-select { height:34px; max-width:180px; padding:0 8px; border:1px solid var(--card-border); border-radius:9px; background:var(--card); color:var(--foreground); font-size:12px; cursor:pointer; }
-.idea-bucket-panel button:focus-visible,.idea-buckets :focus-visible,.idea-bucket-select:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+.idea-bucket-panel button:focus-visible,.idea-bucket-manage :focus-visible,.idea-bucket-select:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
