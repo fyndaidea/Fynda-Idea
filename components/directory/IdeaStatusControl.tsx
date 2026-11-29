@@ -4,18 +4,20 @@ import Link from "next/link";
 import "./idea-detail.css";
 import { useRef, useEffect, createContext, useContext } from "react";
 import { useAuth } from "@/lib/auth-context";
-import { type IdeaProgressStatus } from "@/lib/ideas/progress";
+import { IDEA_BUCKETS, type IdeaProgressStatus } from "@/lib/ideas/progress";
 import { ShimmerBlock } from "@/components/ui/Shimmer";
 import { useIdeaProgress, type IdeaStageSeed } from "./useIdeaProgress";
 import { IdeaStageMenu } from "./IdeaStageMenu";
 
 export const IdeaStageSeedContext = createContext<{ userId: string; revision?: string; statuses: Record<string, IdeaProgressStatus | null> } | null>(null);
 
-export function IdeaStatusControl({ ideaId, initial, onChange, compact = false }: {
+export function IdeaStatusControl({ ideaId, initial, onChange, compact = false, quickMoves = false }: {
   ideaId: string;
   initial?: IdeaStageSeed;
   onChange?: (status: IdeaProgressStatus | null) => void;
   compact?: boolean;
+  /** One-click buttons for the main review buckets. */
+  quickMoves?: boolean;
 }) {
   const { user, loading } = useAuth();
   const seeds = useContext(IdeaStageSeedContext);
@@ -32,6 +34,16 @@ export function IdeaStatusControl({ ideaId, initial, onChange, compact = false }
         const userId = user.id;
         if (await progress.save(next) && owner.current === userId) onChange?.(next);
       }} />
+    {quickMoves ? <div className="idea-move" role="group" aria-label="Move to bucket">
+      {IDEA_BUCKETS.filter((bucket) => bucket.value !== "" && bucket.value !== "none").map((bucket) => (
+        <button key={bucket.value} type="button" aria-pressed={progress.status === bucket.value} disabled={!progress.ready || progress.busy}
+          onClick={async () => {
+            const userId = user.id;
+            const next = bucket.value as IdeaProgressStatus;
+            if (progress.status !== next && await progress.save(next) && owner.current === userId) onChange?.(next);
+          }}>{bucket.label}</button>
+      ))}
+    </div> : null}
     <span className="idea-personal-status-hint" aria-live="polite">{progress.busy ? "Saving…" : compact ? "" : "Private · on your dashboard"}</span>
     {progress.error ? <p role="alert">{progress.error}<button type="button" onClick={progress.retry}>Try again</button></p> : null}
   </div>;

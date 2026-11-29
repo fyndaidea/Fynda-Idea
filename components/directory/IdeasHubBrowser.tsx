@@ -4,6 +4,8 @@ import { Search, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useFavoritesContext } from "@/components/favorites/FavoritesProvider";
 import { IdeaCard, IdeaCardSkeleton } from "@/components/directory/IdeaCard";
+import { IdeaBuckets } from "@/components/directory/IdeaBuckets";
+import type { IdeaStageCounts } from "@/lib/ideas/progress";
 import { useSearchParams } from "next/navigation";
 import { parseDirectoryOptions, compareDirectoryIdeas, type DirectoryOptions } from "@/lib/ideas/directory-options";
 import type { StageSnapshot } from "@/lib/ideas/effective-stages";
@@ -24,6 +26,7 @@ export function IdeasHubBrowser({
   initialQuery = "",
   initialUserId = null,
   initialStages,
+  initialStageCounts,
   initialError,
   canEdit = false,
   categories = [],
@@ -34,6 +37,7 @@ export function IdeasHubBrowser({
   initialQuery?: string;
   initialUserId?: string | null;
   initialStages?: StageSnapshot;
+  initialStageCounts?: IdeaStageCounts;
   initialError?: string;
   canEdit?: boolean;
   categories?: IdeaCategoryOption[];
@@ -55,6 +59,7 @@ export function IdeasHubBrowser({
   };
   const [stages, setStages] = useState<{ userId: string | null; data?: StageSnapshot }>({ userId: initialUserId, data: initialStages });
   const [stageRevision, setStageRevision] = useState(0);
+  const [stageCounts, setStageCounts] = useState({ userId: initialUserId, counts: initialStageCounts });
   const loadedStageRevision = useRef(0);
   const [ideas, setIdeas] = useState(initialIdeas);
   const [total, setTotal] = useState(initialTotal);
@@ -181,6 +186,7 @@ export function IdeasHubBrowser({
         loadedStageRevision.current = stageRevision;
         startTransition(() => {
           setStages({ userId: data.userId, data: data.stages });
+          setStageCounts({ userId: data.userId, counts: data.stageCounts });
           setIdeas(Array.isArray(data.ideas) ? data.ideas : []);
           setTotal(typeof data.total === "number" ? data.total : 0);
           setLoadedKey(requestKey);
@@ -236,6 +242,8 @@ export function IdeasHubBrowser({
         {view === "split" ? <p className="ideas-split-heading">Ideas</p> : searchBox("w-full sm:max-w-sm")}
         <IdeasToolbar options={options} total={total} signedIn={Boolean(userId)} fullscreen={fullscreen || covered} onToggleFullscreen={toggleFullscreen} onChange={change} />
       </div>
+
+      {userId && stageCounts.userId === userId && stageCounts.counts ? <IdeaBuckets value={stage} counts={stageCounts.counts} onChange={(next) => change({ stage: next })} /> : null}
 
       <div ref={resultsRef} className={`ideas-results-viewport ideas-results-viewport--${view}`}>
       {!noResults ? <div ref={gridRef} aria-busy={busy} aria-label={view === "split" ? undefined : "Ideas"} className={view === "split" || view === "table" ? "ideas-results-fill relative" : view === "list" ? "relative ideas-results--list" : "relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"}>

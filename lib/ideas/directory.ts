@@ -1,7 +1,7 @@
 import "server-only";
 import { listIdeas, countIdeas } from "@/lib/db/ideas-db";
 import { getProfileFavorites } from "@/lib/favorites/store";
-import { listIdeaProgress } from "@/lib/db/idea-progress-db";
+import { countIdeaStages, listIdeaProgress } from "@/lib/db/idea-progress-db";
 import { effectiveIdeaStages, type StageSnapshot } from "./effective-stages";
 import type { DirectoryOptions } from "./directory-options";
 
@@ -25,5 +25,6 @@ export async function ideasDirectory(options: DirectoryOptions, userId?: string,
     try { stages = await effectiveIdeaStages(userId, ideas); }
     catch { stageError = "Could not load idea statuses. Use the status control to retry."; }
   }
-  return { ideas, total, page, pageSize, favorites, userId: userId ?? null, stages, stageError };
+  const stageCounts = userId ? await countIdeaStages(userId).catch(() => undefined) : undefined;
+  return { ideas, total, page, pageSize, favorites, userId: userId ?? null, stages, stageError, stageCounts };
 }

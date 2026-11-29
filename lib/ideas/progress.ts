@@ -17,3 +17,15 @@ export type IdeaProgress = {
   status: IdeaProgressStatus;
   updatedAt: string;
 };
+
+/** The buckets shown as tabs on the ideas page, with friendlier labels for some stage names. */
+export const IDEA_BUCKETS = [
+  { value: "", label: "All" },
+  { value: "To Review", label: "To review" },
+  { value: "Under Review", label: "In review" },
+  { value: "Potential", label: "Shortlisted" },
+  { value: "🔥Ready for build", label: "Ready to build" },
+  { value: "Killed", label: "Rejected" },
+  { value: "none", label: "No status" },
+] as const;
+export type IdeaStageCounts = Record<string, number>;

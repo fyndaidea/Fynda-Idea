@@ -12,6 +12,8 @@ The fixed stage options are:
 - In Progress, MVP / Build
 - Live / Launched, Paused, Killed, Archived
 
+The ideas page shows buckets as tabs (All, To review, In review, Shortlisted, Ready to build, Rejected, and No status when any exist) with one-click move buttons beside the open idea. **Rejected** is the `Killed` stage.
+
 No stage is chosen automatically. Listing publication (`draft` / `published`) stays separate. Stages are stored only in Fynda Idea, per user, for admins and members alike. Idea Vault in Notion was retired on 2026-11-28 and nothing is written to Notion.
 
 Idea cards and preview footers also show the personal stage. Every signed-in account can change its own stage directly on these surfaces, as well as on the tracker and full idea page. Nik confirmed these controls use the existing personal stage rather than a shared listing stage. Selectors and favorites are separate from the card's preview link.

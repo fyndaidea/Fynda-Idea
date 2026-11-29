@@ -207,7 +207,7 @@ function IdeaMoreDetails({ idea, canEdit, editing, onEdit }: { idea: Idea | null
       {idea.id ? (
         <div className="ideas-aside-block">
           <h3>Your stage</h3>
-          <IdeaStatusControl key={idea.id} ideaId={idea.id} />
+          <IdeaStatusControl key={idea.id} ideaId={idea.id} quickMoves />
         </div>
       ) : null}
       <div className="ideas-aside-block">

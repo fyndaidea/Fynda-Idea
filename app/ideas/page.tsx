@@ -51,6 +51,7 @@ export default async function IdeasPage({
             initialQuery={options.q}
             initialUserId={auth?.userId ?? null}
             initialStages={result.stages}
+            initialStageCounts={"stageCounts" in result ? result.stageCounts : undefined}
             initialError={error}
             canEdit={canEdit}
             categories={categories.map((category) => ({ id: String(category.id), name: category.name }))}

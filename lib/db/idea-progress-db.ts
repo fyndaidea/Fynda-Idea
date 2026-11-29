@@ -17,6 +17,21 @@ export async function listIdeaProgress(userId: string, ideaId?: string): Promise
   }] : []);
 }
 
+/** Published ideas per stage for one user; "" is the total and "none" is everything without a stage. */
+export async function countIdeaStages(userId: string): Promise<Record<string, number>> {
+  const published = getDb().selectFrom("ideas").where("ideas.status", "=", "published");
+  const [total, rows] = await Promise.all([
+    published.select((eb) => eb.fn.countAll<string>().as("count")).executeTakeFirstOrThrow(),
+    published.innerJoin("user_idea_progress as progress", "progress.idea_id", "ideas.id").where("progress.user_id", "=", userId)
+      .select((eb) => ["progress.status", eb.fn.countAll<string>().as("count")]).groupBy("progress.status").execute(),
+  ]);
+  const counts: Record<string, number> = { "": Number(total.count) };
+  let staged = 0;
+  for (const row of rows) { counts[row.status] = Number(row.count); staged += Number(row.count); }
+  counts.none = counts[""] - staged;
+  return counts;
+}
+
 export async function saveIdeaProgress(userId: string, ideaId: string, status: IdeaProgressStatus | null) {
   if (status === null) {
     await getDb().deleteFrom("user_idea_progress").where("user_id", "=", userId).where("idea_id", "=", ideaId).execute();
