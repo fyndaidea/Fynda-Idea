@@ -1,5 +1,3 @@
-import { isIdeaProgressStatus, type IdeaProgressStatus } from "./progress";
-
 export const IDEA_SORTS = [
   { value: "updated", label: "Recently updated" },
   { value: "newest", label: "Newest added" },
@@ -18,13 +16,14 @@ function directoryIdeaSlug(value: string | null) {
 
 export function parseDirectoryOptions(params: URLSearchParams) {
   const sort = params.get("sort");
-  const stage = params.get("stage");
+  const bucket = (params.get("bucket") ?? "").toLowerCase();
   const view = params.get("view");
   return {
     q: params.get("q") ?? "",
     page: Math.min(100000, Math.max(1, Math.floor(Number(params.get("page")) || 1))),
     sort: (IDEA_SORTS.some((s) => s.value === sort) ? sort : "updated") as IdeaSort,
-    stage: (isIdeaProgressStatus(stage) || stage === "none" ? stage : "") as IdeaProgressStatus | "none" | "",
+    // A bucket ID, "none" for ideas in no bucket, or "" for all.
+    bucket: bucket === "none" || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(bucket) ? bucket : "",
     saved: params.get("saved") === "1",
     featured: params.get("featured") === "1",
     view: (view === "table" || view === "list" || view === "grid" ? view : "split") as DirectoryView,

@@ -7,8 +7,8 @@ import { ShimmerBlock } from "@/components/ui/Shimmer";
 import type { Idea } from "@/lib/db/ideas-db";
 import { IdeaEditButton, IdeaInlineEditor } from "./IdeaAdminEdit";
 import type { IdeaCategoryOption } from "./IdeaSectionEditor";
+import { IdeaBucketControl } from "./IdeaBucketControl";
 import { IdeaReading } from "./IdeaReading";
-import { IdeaStatusControl } from "./IdeaStatusControl";
 import { ideaUpdatedDateFormat } from "./IdeaUpdatedMeta";
 import "./idea-detail.css";
 
@@ -207,7 +207,7 @@ function IdeaMoreDetails({ idea, canEdit, editing, onEdit }: { idea: Idea | null
       {idea.id ? (
         <div className="ideas-aside-block">
           <h3>Bucket</h3>
-          <IdeaStatusControl key={idea.id} ideaId={idea.id} quickMoves />
+          <IdeaBucketControl key={idea.id} ideaId={idea.id} />
         </div>
       ) : null}
       <div className="ideas-aside-block">

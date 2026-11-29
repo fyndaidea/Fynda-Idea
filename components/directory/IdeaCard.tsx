@@ -5,7 +5,7 @@ import { IdeaPreviewLink } from "./IdeaPreviewLink";
 import type { IdeaCategoryOption } from "./IdeaSectionEditor";
 import type { IdeaPreviewModel } from "./idea-preview-model";
 import FavoriteButton from "@/components/favorites/FavoriteButton";
-import { IdeaStatusControl } from "./IdeaStatusControl";
+import { IdeaBucketControl } from "./IdeaBucketControl";
 
 /** Minimal fields for directory cards (full Idea or hub partials). */
 export type IdeaCardModel = IdeaPreviewModel;
@@ -92,7 +92,7 @@ export function IdeaCard({ idea, view = "grid", canEdit = false, categoryOptions
             View details
           </IdeaPreviewLink>
           <div className={`pointer-events-auto relative z-10 min-w-0${view === "list" ? " idea-list-actions" : ""}`}>
-            {idea.id ? <IdeaStatusControl ideaId={idea.id} compact /> : null}
+            {idea.id ? <IdeaBucketControl ideaId={idea.id} compact /> : null}
             {view === "list" ? <FavoriteButton itemId={idea.slug} itemTitle={idea.title} itemSubtitle={idea.summary} /> : null}
           </div>
         </div>

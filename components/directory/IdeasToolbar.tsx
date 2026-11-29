@@ -2,13 +2,12 @@
 
 import { ArrowDownWideNarrow, Check, Columns2, LayoutGrid, List, Maximize2, Minimize2, SlidersHorizontal, Table2, X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
-import { IDEA_PROGRESS_GROUPS } from "@/lib/ideas/progress";
 import { IDEA_SORTS, type DirectoryOptions } from "@/lib/ideas/directory-options";
 
 export function IdeasToolbar({ options, total, signedIn, fullscreen, onToggleFullscreen, onChange }: { options: DirectoryOptions; total: number; signedIn: boolean; fullscreen: boolean; onToggleFullscreen: () => void; onChange: (patch: Partial<DirectoryOptions>) => void }) {
   const root = useRef<HTMLDivElement>(null);
   const group = useId();
-  const count = Number(Boolean(options.stage)) + Number(options.saved) + Number(options.featured);
+  const count = Number(Boolean(options.bucket)) + Number(options.saved) + Number(options.featured);
   useEffect(() => {
     const close = (event: Event) => {
       if (event.type === "keydown" && (event as KeyboardEvent).key !== "Escape") return;
@@ -24,16 +23,10 @@ export function IdeasToolbar({ options, total, signedIn, fullscreen, onToggleFul
     <details className="ideas-control-popover" name={`${group}-tools`}>
       <summary className="ideas-tool-button"><SlidersHorizontal size={15} aria-hidden /> Filter {count ? <span className="ideas-filter-count">{count}</span> : null}</summary>
       <div className="ideas-filter-panel">
-        <div className="ideas-panel-title"><strong>Filter ideas</strong><button type="button" onClick={() => onChange({ stage: "", saved: false, featured: false })}>Reset</button></div>
+        <div className="ideas-panel-title"><strong>Filter ideas</strong><button type="button" onClick={() => onChange({ bucket: "", saved: false, featured: false })}>Reset</button></div>
         <label className="ideas-check"><input type="checkbox" checked={options.saved} disabled={!signedIn} onChange={event => onChange({ saved: event.target.checked })} /> Favorites only</label>
         <label className="ideas-check"><input type="checkbox" checked={options.featured} onChange={event => onChange({ featured: event.target.checked })} /> Featured only</label>
-        <fieldset className="ideas-stage-filter" disabled={!signedIn}>
-          <legend>Status</legend>
-          {!signedIn ? <p className="ideas-filter-help">Sign in to filter by your status or favorites.</p> : null}
-          <label className="ideas-radio"><input type="radio" name={`${group}-stage`} checked={!options.stage} onChange={() => onChange({ stage: "" })} /><span>All statuses</span>{!options.stage ? <Check size={14} aria-hidden /> : null}</label>
-          {IDEA_PROGRESS_GROUPS.map(section => <div key={section.name}><p className="ideas-filter-group">{section.name}</p>{section.options.map(stage => <label key={stage} className="ideas-radio"><input type="radio" name={`${group}-stage`} checked={options.stage === stage} onChange={() => onChange({ stage })} /><span>{stage}</span>{options.stage === stage ? <Check size={14} aria-hidden /> : null}</label>)}</div>)}
-          <label className="ideas-radio"><input type="radio" name={`${group}-stage`} checked={options.stage === "none"} onChange={() => onChange({ stage: "none" })} /><span>No status</span>{options.stage === "none" ? <Check size={14} aria-hidden /> : null}</label>
-        </fieldset>
+        {!signedIn ? <p className="ideas-filter-help">Sign in to filter by favorites or use buckets.</p> : null}
       </div>
     </details>
     <details className="ideas-control-popover" name={`${group}-tools`}>
@@ -51,6 +44,6 @@ export function IdeasToolbar({ options, total, signedIn, fullscreen, onToggleFul
     <button type="button" className="ideas-fullscreen-button" aria-label={fullscreen ? "Exit full screen" : "Full screen"} title={fullscreen ? "Exit full screen" : "Full screen"} aria-pressed={fullscreen} onClick={onToggleFullscreen}>
       {fullscreen ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />}
     </button>
-    {count ? <button type="button" className="ideas-clear-filters" aria-label="Clear filters" title="Clear filters" onClick={() => onChange({ stage: "", saved: false, featured: false })}><X size={16} aria-hidden /></button> : null}
+    {count ? <button type="button" className="ideas-clear-filters" aria-label="Clear filters" title="Clear filters" onClick={() => onChange({ bucket: "", saved: false, featured: false })}><X size={16} aria-hidden /></button> : null}
   </div>;
 }

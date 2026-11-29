@@ -125,15 +125,24 @@ export interface UserApiKeys {
   updated_at: Generated<Date>;
 }
 
-export interface UserIdeaProgress {
+export interface IdeaBuckets {
+  id: Generated<string>;
+  user_id: string;
+  name: string;
+  sort_order: Generated<number>;
+  created_at: Generated<Date>;
+}
+
+export interface IdeaBucketItems {
   user_id: string;
   idea_id: string;
-  status: string;
-  updated_at: Generated<Date>;
+  bucket_id: string;
+  moved_at: Generated<Date>;
 }
 
 export interface Database {
-  user_idea_progress: UserIdeaProgress;
+  idea_buckets: IdeaBuckets;
+  idea_bucket_items: IdeaBucketItems;
   profiles: Profiles;
   ideas: Ideas;
   idea_submissions: IdeaSubmissions;

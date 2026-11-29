@@ -5,15 +5,14 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } 
 import { useFavoritesContext } from "@/components/favorites/FavoritesProvider";
 import { IdeaCard, IdeaCardSkeleton } from "@/components/directory/IdeaCard";
 import { IdeaBuckets } from "@/components/directory/IdeaBuckets";
-import type { IdeaStageCounts } from "@/lib/ideas/progress";
 import { useSearchParams } from "next/navigation";
 import { parseDirectoryOptions, compareDirectoryIdeas, type DirectoryOptions } from "@/lib/ideas/directory-options";
-import type { StageSnapshot } from "@/lib/ideas/effective-stages";
+import type { DirectoryBuckets } from "@/lib/ideas/directory";
 import type { IdeaCategoryOption } from "./IdeaSectionEditor";
 import { IdeasSplitView } from "./IdeasSplitView";
 import { IdeasTable } from "./IdeasTable";
 import { IdeasToolbar } from "./IdeasToolbar";
-import { IdeaStageSeedContext } from "./IdeaStatusControl";
+import { seedIdeaBuckets } from "./useIdeaBuckets";
 import "./ideas-browser.css";
 import type { Idea } from "@/lib/db/ideas-db";
 
@@ -25,8 +24,7 @@ export function IdeasHubBrowser({
   initialPage = 1,
   initialQuery = "",
   initialUserId = null,
-  initialStages,
-  initialStageCounts,
+  initialBuckets,
   initialError,
   canEdit = false,
   categories = [],
@@ -36,15 +34,14 @@ export function IdeasHubBrowser({
   initialPage?: number;
   initialQuery?: string;
   initialUserId?: string | null;
-  initialStages?: StageSnapshot;
-  initialStageCounts?: IdeaStageCounts;
+  initialBuckets?: DirectoryBuckets;
   initialError?: string;
   canEdit?: boolean;
   categories?: IdeaCategoryOption[];
 }) {
   const searchParams = useSearchParams();
   const options = parseDirectoryOptions(new URLSearchParams(searchParams.toString()));
-  const { q: query, page, sort, stage, saved, featured, view, idea } = options;
+  const { q: query, page, sort, bucket, saved, featured, view, idea } = options;
   const change = (patch: Partial<DirectoryOptions>) => {
     const next = { ...options, ...patch };
     const keepsPage = Object.keys(patch).every(key => key === "view" || key === "idea" || key === "page");
@@ -57,10 +54,8 @@ export function IdeasHubBrowser({
     }
     window.history.replaceState(null, "", `${window.location.pathname}${params.size ? `?${params}` : ""}`);
   };
-  const [stages, setStages] = useState<{ userId: string | null; data?: StageSnapshot }>({ userId: initialUserId, data: initialStages });
-  const [stageRevision, setStageRevision] = useState(0);
-  const [stageCounts, setStageCounts] = useState({ userId: initialUserId, counts: initialStageCounts });
-  const loadedStageRevision = useRef(0);
+  const [bucketRevision, setBucketRevision] = useState(0);
+  const loadedBucketRevision = useRef(0);
   const [ideas, setIdeas] = useState(initialIdeas);
   const [total, setTotal] = useState(initialTotal);
   const [isPending, startTransition] = useTransition();
@@ -68,12 +63,12 @@ export function IdeasHubBrowser({
   const { ready, isFavorite, revision, userId } = useFavoritesContext();
   const [error, setError] = useState<string | null>(initialError ?? null);
   const [retry, setRetry] = useState(0);
-  const [loadedKey, setLoadedKey] = useState(() => JSON.stringify([initialQuery, initialPage, initialUserId, sort, stage, saved, featured]));
+  const [loadedKey, setLoadedKey] = useState(() => JSON.stringify([initialQuery, initialPage, initialUserId, sort, bucket, saved, featured]));
   const loadedRevision = useRef(0);
   const pageSize = PAGE_SIZE;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const safePage = Math.min(page, totalPages);
-  const requestKey = JSON.stringify([query, safePage, userId, sort, stage, saved, featured]);
+  const requestKey = JSON.stringify([query, safePage, userId, sort, bucket, saved, featured]);
   const navigationPending = requestKey !== loadedKey;
   const gridRef = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -131,9 +126,9 @@ export function IdeasHubBrowser({
   }, [loadedKey]);
 
   useEffect(() => {
-    const update = (event: Event) => { if ((event as CustomEvent).detail?.userId === userId) setStageRevision(value => value + 1); };
-    window.addEventListener("idea-stage-saved", update);
-    return () => window.removeEventListener("idea-stage-saved", update);
+    const update = (event: Event) => { if ((event as CustomEvent).detail?.userId === userId) setBucketRevision(value => value + 1); };
+    window.addEventListener("idea-bucket-changed", update);
+    return () => window.removeEventListener("idea-bucket-changed", update);
   }, [userId]);
 
   useLayoutEffect(() => {
@@ -160,7 +155,7 @@ export function IdeasHubBrowser({
   }, [visibleIdeas, navigationPending, view]);
 
   useEffect(() => {
-    if (!ready || (requestKey === loadedKey && revision === loadedRevision.current && stageRevision === loadedStageRevision.current && retry === 0)) return;
+    if (!ready || (requestKey === loadedKey && revision === loadedRevision.current && bucketRevision === loadedBucketRevision.current && retry === 0)) return;
     const controller = new AbortController();
     const handle = window.setTimeout(async () => {
       setFetching(true);
@@ -172,7 +167,7 @@ export function IdeasHubBrowser({
         params.set("pageSize", String(pageSize));
         params.set("favoritesFirst", "1");
         params.set("sort", sort);
-        if (stage) params.set("stage", stage);
+        if (bucket) params.set("bucket", bucket);
         if (saved) params.set("saved", "1");
         if (featured) params.set("featured", "1");
         const res = await fetch(`/api/ideas?${params.toString()}`, {
@@ -183,10 +178,9 @@ export function IdeasHubBrowser({
         if (controller.signal.aborted) return;
         if (data.userId !== userId) throw new Error("Account changed");
         loadedRevision.current = revision;
-        loadedStageRevision.current = stageRevision;
+        loadedBucketRevision.current = bucketRevision;
         startTransition(() => {
-          setStages({ userId: data.userId, data: data.stages });
-          setStageCounts({ userId: data.userId, counts: data.stageCounts });
+          if (data.userId && data.buckets) seedIdeaBuckets(data.userId, data.buckets.revision, data.buckets.snapshot, data.buckets.assignments);
           setIdeas(Array.isArray(data.ideas) ? data.ideas : []);
           setTotal(typeof data.total === "number" ? data.total : 0);
           setLoadedKey(requestKey);
@@ -199,7 +193,11 @@ export function IdeasHubBrowser({
       }
     }, navigationPending && query !== initialQuery ? 200 : 0);
     return () => { window.clearTimeout(handle); controller.abort(); };
-  }, [safePage, query, pageSize, ready, revision, userId, requestKey, loadedKey, retry, navigationPending, initialQuery, sort, stage, saved, featured, stageRevision]);
+  }, [safePage, query, pageSize, ready, revision, userId, requestKey, loadedKey, retry, navigationPending, initialQuery, sort, bucket, saved, featured, bucketRevision]);
+
+  useEffect(() => {
+    if (initialUserId && initialBuckets) seedIdeaBuckets(initialUserId, initialBuckets.revision, initialBuckets.snapshot, initialBuckets.assignments);
+  }, [initialUserId, initialBuckets]);
 
   const busy = fetching || isPending || (navigationPending && !error);
   const showSkeleton = navigationPending && !error;
@@ -236,14 +234,14 @@ export function IdeasHubBrowser({
   ) : null;
 
   return (
-    <IdeaStageSeedContext.Provider value={stages.userId === userId && userId && stages.data ? { userId, revision: stages.data.revision, statuses: stages.data.statuses } : null}>
+    <>
     <div ref={workspaceRef} className={`ideas-workspace${view === "split" ? " ideas-workspace--split" : ""}${covered ? " ideas-workspace--cover" : ""}`}>
       <div className="ideas-workspace-toolbar mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {view === "split" ? <p className="ideas-split-heading">Ideas</p> : searchBox("w-full sm:max-w-sm")}
         <IdeasToolbar options={options} total={total} signedIn={Boolean(userId)} fullscreen={fullscreen || covered} onToggleFullscreen={toggleFullscreen} onChange={change} />
       </div>
 
-      {userId && stageCounts.userId === userId && stageCounts.counts ? <IdeaBuckets value={stage} counts={stageCounts.counts} onChange={(next) => change({ stage: next })} /> : null}
+      {userId ? <IdeaBuckets value={bucket} onChange={(next) => change({ bucket: next })} /> : null}
 
       <div ref={resultsRef} className={`ideas-results-viewport ideas-results-viewport--${view}`}>
       {!noResults ? <div ref={gridRef} aria-busy={busy} aria-label={view === "split" ? undefined : "Ideas"} className={view === "split" || view === "table" ? "ideas-results-fill relative" : view === "list" ? "relative ideas-results--list" : "relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
@@ -270,6 +268,6 @@ export function IdeasHubBrowser({
 
       {view === "split" ? null : pager()}
     </div>
-    </IdeaStageSeedContext.Provider>
+    </>
   );
 }

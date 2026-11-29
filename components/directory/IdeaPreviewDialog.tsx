@@ -11,7 +11,7 @@ import { IdeaEditButton, IdeaInlineEditor } from "./IdeaAdminEdit";
 import type { IdeaCategoryOption } from "./IdeaSectionEditor";
 import type { IdeaPreviewModel } from "./idea-preview-model";
 import { IdeaUpdatedMeta } from "./IdeaUpdatedMeta";
-import { IdeaStatusControl } from "./IdeaStatusControl";
+import { IdeaBucketControl } from "./IdeaBucketControl";
 import "./idea-detail.css";
 
 function editableIdea(value: IdeaPreviewModel | Idea | null): Idea | null {
@@ -108,7 +108,7 @@ export function IdeaPreviewDialog({ idea, canEdit = false, categories = [], onId
       </div>
       <footer className="idea-preview-footer">
         {!details && !error && !current.updatedAt ? <ShimmerBlock className="h-10 w-40" label="Loading idea metadata" /> : <IdeaUpdatedMeta idea={current} />}
-        {current.id ? <IdeaStatusControl ideaId={current.id} compact /> : <span className="idea-muted">{error ? "Status unavailable" : "Loading status…"}</span>}
+        {current.id ? <IdeaBucketControl ideaId={current.id} compact /> : <span className="idea-muted">{error ? "Bucket unavailable" : "Loading bucket…"}</span>}
       </footer>
       </>}
     </dialog>, document.body

@@ -177,18 +177,3 @@
 @media (min-width:801px) { .ideas-split-detail-bar { display:none; } }
 .ideas-aside-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .ideas-aside-actions + .ideas-aside-block { margin-top:18px; padding-top:18px; border-top:1px solid var(--card-border); }
-
-/* Stage buckets. */
-.idea-buckets { display:flex; flex-shrink:0; gap:4px; overflow-x:auto; scrollbar-width:none; margin-bottom:12px; }
-.ideas-workspace--split .idea-buckets { margin:0; padding:8px 16px; border-bottom:1px solid var(--card-border); background:var(--card); }
-.idea-buckets button { display:inline-flex; flex-shrink:0; align-items:center; gap:7px; height:32px; padding:0 12px; border:1px solid var(--card-border); border-radius:9999px; color:var(--muted); font-size:12px; font-weight:550; white-space:nowrap; cursor:pointer; }
-.idea-buckets button:hover { color:var(--foreground); }
-.idea-buckets button span { color:var(--muted-2); font-variant-numeric:tabular-nums; }
-.idea-buckets button[aria-pressed=true] { border-color:var(--foreground); background:var(--foreground); color:var(--background); }
-.idea-buckets button[aria-pressed=true] span { color:inherit; opacity:.7; }
-.idea-buckets button:focus-visible,.idea-move button:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
-.idea-move { display:grid; width:100%; grid-template-columns:1fr 1fr; gap:6px; }
-.idea-move button { height:32px; border:1px solid var(--card-border); border-radius:8px; background:var(--card); color:var(--foreground); font-size:12px; font-weight:550; cursor:pointer; }
-.idea-move button:hover:not(:disabled) { border-color:var(--foreground); }
-.idea-move button[aria-pressed=true] { border-color:var(--foreground); background:var(--foreground); color:var(--background); }
-.idea-move button:disabled { cursor:default; opacity:.6; }

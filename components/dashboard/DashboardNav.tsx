@@ -28,7 +28,7 @@ export function resolveDashboardSection(
 
 const NAV: Array<{ id: DashboardSection; href: string; label: string }> = [
   { id: "overview", href: "/dashboard", label: "Home" },
-  { id: "ideas", href: "/dashboard?section=ideas", label: "Idea tracker" },
+  { id: "ideas", href: "/dashboard?section=ideas", label: "Buckets" },
   { id: "saved", href: "/dashboard?section=saved", label: "Saved" },
   { id: "purchases", href: "/dashboard?section=purchases", label: "Purchases" },
   { id: "preferences", href: `/dashboard?${PREFERENCES_DASHBOARD_QUERY}`, label: "Preferences" },

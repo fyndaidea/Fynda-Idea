@@ -6,7 +6,7 @@ import { ShimmerBlock } from "@/components/ui/Shimmer";
 import type { IdeaCategoryOption } from "./IdeaSectionEditor";
 import { IdeaPreviewLink } from "./IdeaPreviewLink";
 import { ideaUpdatedDateFormat } from "./IdeaUpdatedMeta";
-import { IdeaStatusControl } from "./IdeaStatusControl";
+import { IdeaBucketControl } from "./IdeaBucketControl";
 
 function updatedDate(value: Date | string) {
   const date = new Date(value);
@@ -17,7 +17,7 @@ export function IdeasTable({ ideas, loading = false, canEdit = false, categories
   return <div className="ideas-table-wrap" role="region" aria-label="Ideas table" tabIndex={0}>
     <table className="ideas-table">
       <caption className="sr-only">Ideas with categories, status, last update and favorites. Open an idea title to preview its details.</caption>
-      <thead><tr><th scope="col">Idea</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Updated</th><th scope="col" className="ideas-table-saved">Saved</th></tr></thead>
+      <thead><tr><th scope="col">Idea</th><th scope="col">Category</th><th scope="col">Bucket</th><th scope="col">Updated</th><th scope="col" className="ideas-table-saved">Saved</th></tr></thead>
       <tbody>
         {loading ? Array.from({ length: 6 }, (_, index) => <tr key={index} aria-hidden="true">
           <td><ShimmerBlock className="h-4 w-4/5" /><ShimmerBlock className="mt-3 h-3 w-full" /></td>
@@ -29,7 +29,7 @@ export function IdeasTable({ ideas, loading = false, canEdit = false, categories
             <span className="ideas-table-summary">{idea.summary}</span>
           </IdeaPreviewLink>{idea.featured ? <span className="ideas-table-featured">Featured</span> : null}</td>
           <td className="ideas-table-category">{idea.categories.length ? idea.categories.slice(0, 3).join(" · ") : "—"}</td>
-          <td><IdeaStatusControl ideaId={idea.id} compact /></td>
+          <td><IdeaBucketControl ideaId={idea.id} compact /></td>
           <td className="ideas-table-date"><time dateTime={new Date(idea.updatedAt).toISOString()}>{updatedDate(idea.updatedAt)}</time></td>
           <td className="ideas-table-saved"><FavoriteButton itemId={idea.slug} itemTitle={idea.title} itemSubtitle={idea.summary} /></td>
         </tr>)}

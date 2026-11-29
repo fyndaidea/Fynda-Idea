@@ -28,7 +28,7 @@ export default async function IdeasPage({
   const profile = auth ? await getProfileById(auth.userId) : null;
   const canEdit = profile?.role === "admin";
   const [result, categories] = await Promise.all([
-    ideasDirectory(options, auth?.userId).catch(() => ({ ideas: [], total: 0, page: 1, favorites: [], stages: undefined, stageError: undefined, error: "Could not load ideas. Please try again." })),
+    ideasDirectory(options, auth?.userId).catch(() => ({ ideas: [], total: 0, page: 1, favorites: [], buckets: undefined, error: "Could not load ideas. Please try again." })),
     canEdit ? listCategories({ includeUnpublished: true }) : Promise.resolve([]),
   ]);
   const error = "error" in result ? result.error : undefined;
@@ -50,8 +50,7 @@ export default async function IdeasPage({
             initialPage={result.page}
             initialQuery={options.q}
             initialUserId={auth?.userId ?? null}
-            initialStages={result.stages}
-            initialStageCounts={"stageCounts" in result ? result.stageCounts : undefined}
+            initialBuckets={result.buckets}
             initialError={error}
             canEdit={canEdit}
             categories={categories.map((category) => ({ id: String(category.id), name: category.name }))}
