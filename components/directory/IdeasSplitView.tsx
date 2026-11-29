@@ -185,7 +185,7 @@ function IdeaMoreDetails({ idea, canEdit, editing, onEdit }: { idea: Idea | null
     return (
       <aside className="ideas-split-aside is-empty" aria-label="More details">
         <p>More details</p>
-        <p>Stage, facts and key points show here.</p>
+        <p>Bucket, facts and key points show here.</p>
       </aside>
     );
   }
@@ -206,7 +206,7 @@ function IdeaMoreDetails({ idea, canEdit, editing, onEdit }: { idea: Idea | null
       </div>
       {idea.id ? (
         <div className="ideas-aside-block">
-          <h3>Your stage</h3>
+          <h3>Bucket</h3>
           <IdeaStatusControl key={idea.id} ideaId={idea.id} quickMoves />
         </div>
       ) : null}

@@ -12,7 +12,7 @@ The fixed stage options are:
 - In Progress, MVP / Build
 - Live / Launched, Paused, Killed, Archived
 
-The ideas page shows buckets as tabs (All, To review, In review, Shortlisted, Ready to build, Rejected, and No status when any exist) with one-click move buttons beside the open idea. **Rejected** is the `Killed` stage.
+The ideas page shows buckets as tabs (All, To review, In review, Shortlisted, Ready to build, Rejected, and No status when any exist) with one button per bucket beside the open idea (a bucket is the user's stage; the full stage menu stays on cards, the table and the tracker). **Rejected** is the `Killed` stage.
 
 No stage is chosen automatically. Listing publication (`draft` / `published`) stays separate. Stages are stored only in Fynda Idea, per user, for admins and members alike. Idea Vault in Notion was retired on 2026-11-28 and nothing is written to Notion.
 

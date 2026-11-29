@@ -16,7 +16,7 @@ export function IdeaStatusControl({ ideaId, initial, onChange, compact = false, 
   initial?: IdeaStageSeed;
   onChange?: (status: IdeaProgressStatus | null) => void;
   compact?: boolean;
-  /** One-click buttons for the main review buckets. */
+  /** Replaces the stage menu with one button per review bucket. */
   quickMoves?: boolean;
 }) {
   const { user, loading } = useAuth();
@@ -28,12 +28,12 @@ export function IdeaStatusControl({ ideaId, initial, onChange, compact = false, 
   if (loading) return <ShimmerBlock className="h-9 w-36" rounded="rounded-lg" label="Loading your idea status" />;
   if (!user) return compact ? <span className="idea-stage-badge">No status</span> : <Link className="idea-personal-status-login" href={`/login?next=${encodeURIComponent(typeof window !== "undefined" ? window.location.pathname : "/ideas")}`}>Sign in to track this idea</Link>;
   return <div className={`idea-personal-status${compact ? " idea-personal-status--compact" : ""}`}>
-    <IdeaStageMenu
+    {quickMoves ? null : <IdeaStageMenu
       key={`${user.id}-${ideaId}`} status={progress.status} ready={progress.ready} busy={progress.busy}
       onChange={async (next) => {
         const userId = user.id;
         if (await progress.save(next) && owner.current === userId) onChange?.(next);
-      }} />
+      }} />}
     {quickMoves ? <div className="idea-move" role="group" aria-label="Move to bucket">
       {IDEA_BUCKETS.filter((bucket) => bucket.value !== "" && bucket.value !== "none").map((bucket) => (
         <button key={bucket.value} type="button" aria-pressed={progress.status === bucket.value} disabled={!progress.ready || progress.busy}
@@ -44,7 +44,10 @@ export function IdeaStatusControl({ ideaId, initial, onChange, compact = false, 
           }}>{bucket.label}</button>
       ))}
     </div> : null}
-    <span className="idea-personal-status-hint" aria-live="polite">{progress.busy ? "Saving…" : compact ? "" : "Private · on your dashboard"}</span>
+    <span className="idea-personal-status-hint" aria-live="polite">{progress.busy ? "Saving…" : compact ? "" : quickMoves
+        // A stage outside the buckets (set from the tracker) would otherwise be invisible here.
+        ? progress.status && !IDEA_BUCKETS.some((bucket) => bucket.value === progress.status) ? `Current stage: ${progress.status}` : "Only you see this"
+        : "Private · on your dashboard"}</span>
     {progress.error ? <p role="alert">{progress.error}<button type="button" onClick={progress.retry}>Try again</button></p> : null}
   </div>;
 }
