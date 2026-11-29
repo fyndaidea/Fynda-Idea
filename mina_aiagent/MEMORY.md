@@ -25,6 +25,10 @@ Update this file when the user gives a lasting preference or when a major captur
 
 ## Last pass
 
+### Eight product references (2026-11-29)
+
+- Published 8 new ideas, featured ScrollShow and Vugola AI, tagged Vugola AI **Ready for build**. Catalog 1,421. [Capture](./captures/2026-11-29-eight-products.md).
+
 ### Health product placeholder (2026-11-25)
 
 - Published **Health product (details to follow)** from Nik's “Health product which Praveen mentioned” note after a search found no match. The public listing omits the person's name. Details are still needed from Nik; update or fold into a keeper when they arrive. Status **To Review**. Sync revision 2/2 acknowledged, with 0 pending syncs.
