@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } 
 import { useFavoritesContext } from "@/components/favorites/FavoritesProvider";
 import { IdeaCard, IdeaCardSkeleton } from "@/components/directory/IdeaCard";
 import { useSearchParams } from "next/navigation";
-import { parseDirectoryOptions, compareDirectoryIdeas, type DirectoryOptions } from "@/lib/ideas/directory-options";
+import { parseDirectoryOptions, compareDirectoryIdeas, type DirectoryOptions, type DirectoryView } from "@/lib/ideas/directory-options";
 import type { DirectoryBuckets } from "@/lib/ideas/directory";
 import type { IdeaCategoryOption } from "./IdeaSectionEditor";
 import { IdeasSplitView } from "./IdeasSplitView";
@@ -24,6 +24,7 @@ export function IdeasHubBrowser({
   initialQuery = "",
   initialUserId = null,
   initialBuckets,
+  preferredView = "split",
   initialError,
   canEdit = false,
   categories = [],
@@ -34,12 +35,14 @@ export function IdeasHubBrowser({
   initialQuery?: string;
   initialUserId?: string | null;
   initialBuckets?: DirectoryBuckets;
+  /** The view chosen in dashboard preferences; a `view` URL parameter overrides it. */
+  preferredView?: DirectoryView;
   initialError?: string;
   canEdit?: boolean;
   categories?: IdeaCategoryOption[];
 }) {
   const searchParams = useSearchParams();
-  const options = parseDirectoryOptions(new URLSearchParams(searchParams.toString()));
+  const options = parseDirectoryOptions(new URLSearchParams(searchParams.toString()), preferredView);
   const { q: query, page, sort, bucket, saved, featured, view, idea } = options;
   const change = (patch: Partial<DirectoryOptions>) => {
     const next = { ...options, ...patch };
@@ -48,7 +51,7 @@ export function IdeasHubBrowser({
     if (next.view !== "split" || !keepsPage) next.idea = next.view === "split" && patch.idea ? patch.idea : "";
     const params = new URLSearchParams(searchParams.toString());
     for (const [key, value] of Object.entries(next)) {
-      if (value === "" || value === false || (key === "page" && value === 1) || (key === "view" && value === "split") || (key === "sort" && value === "updated")) params.delete(key);
+      if (value === "" || value === false || (key === "page" && value === 1) || (key === "view" && value === preferredView) || (key === "sort" && value === "updated")) params.delete(key);
       else params.set(key, value === true ? "1" : String(value));
     }
     window.history.replaceState(null, "", `${window.location.pathname}${params.size ? `?${params}` : ""}`);
@@ -220,6 +223,10 @@ export function IdeasHubBrowser({
     </div>
   );
 
+  const toolbar = (compact = false) => (
+    <IdeasToolbar compact={compact} options={options} total={total} signedIn={Boolean(userId)} fullscreen={fullscreen || covered} onToggleFullscreen={toggleFullscreen} onChange={change} />
+  );
+
   const pager = (className = "ideas-pager") => totalPages > 1 ? (
     <div className={className}>
       <p>
@@ -235,14 +242,16 @@ export function IdeasHubBrowser({
   return (
     <>
     <div ref={workspaceRef} className={`ideas-workspace${view === "split" ? " ideas-workspace--split" : ""}${covered ? " ideas-workspace--cover" : ""}`}>
-      <div className="ideas-workspace-toolbar mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        {view === "split" ? <p className="ideas-split-heading">Ideas</p> : searchBox("w-full sm:max-w-sm")}
-        <IdeasToolbar options={options} total={total} signedIn={Boolean(userId)} fullscreen={fullscreen || covered} onToggleFullscreen={toggleFullscreen} onChange={change} />
-      </div>
+      {view === "split" ? null : (
+        <div className="ideas-workspace-toolbar mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {searchBox("w-full sm:max-w-sm")}
+          {toolbar()}
+        </div>
+      )}
 
       <div ref={resultsRef} className={`ideas-results-viewport ideas-results-viewport--${view}`}>
       {!noResults ? <div ref={gridRef} aria-busy={busy} aria-label={view === "split" ? undefined : "Ideas"} className={view === "split" || view === "table" ? "ideas-results-fill relative" : view === "list" ? "relative ideas-results--list" : "relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
-        {view === "split" ? <IdeasSplitView ideas={visibleIdeas} selectedSlug={idea} loading={showSkeleton} canEdit={canEdit} categories={categories} onIdeaChange={replaceIdea} onSelect={(slug) => change({ idea: slug })} listHeader={searchBox("w-full")} listFooter={pager("ideas-pager ideas-pager--panel")} /> : view === "table" ? <IdeasTable ideas={visibleIdeas} loading={showSkeleton} canEdit={canEdit} categories={categories} onIdeaChange={replaceIdea} /> : showSkeleton
+        {view === "split" ? <IdeasSplitView ideas={visibleIdeas} selectedSlug={idea} loading={showSkeleton} canEdit={canEdit} categories={categories} onIdeaChange={replaceIdea} onSelect={(slug) => change({ idea: slug })} listHeader={<>{searchBox("w-full")}{toolbar(true)}</>} listFooter={pager("ideas-pager ideas-pager--panel")} /> : view === "table" ? <IdeasTable ideas={visibleIdeas} loading={showSkeleton} canEdit={canEdit} categories={categories} onIdeaChange={replaceIdea} /> : showSkeleton
           ? Array.from({ length: 6 }).map((_, i) => <IdeaCardSkeleton key={`sk-${i}`} />)
           : visibleIdeas.map((item) => <div key={item.id} data-idea-id={item.id}><IdeaCard idea={item} view={view} canEdit={canEdit} categoryOptions={categories} onIdeaChange={replaceIdea} /></div>)}
       </div> : null}

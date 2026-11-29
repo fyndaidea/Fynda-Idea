@@ -8,6 +8,7 @@ import type { Idea } from "@/lib/db/ideas-db";
 import { IdeaEditButton, IdeaInlineEditor } from "./IdeaAdminEdit";
 import type { IdeaCategoryOption } from "./IdeaSectionEditor";
 import { IdeaBucketControl } from "./IdeaBucketControl";
+import { IdeaChatBox } from "./IdeaChatBox";
 import { IdeaReading } from "./IdeaReading";
 import { ideaUpdatedDateFormat } from "./IdeaUpdatedMeta";
 import "./idea-detail.css";
@@ -149,9 +150,8 @@ export function IdeasSplitView({
           </div>
         ) : current ? (
           <>
-            <div className="ideas-split-reading idea-preview-scroll">
-              <IdeaReading idea={current} />
-            </div>
+            <IdeaReading key={current.id} idea={current} />
+            <IdeaChatBox key={current.id} title={current.title} />
           </>
         ) : error ? (
           <div role="alert" className="idea-preview-error ideas-split-message">

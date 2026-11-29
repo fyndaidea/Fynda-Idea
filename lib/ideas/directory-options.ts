@@ -14,7 +14,19 @@ function directoryIdeaSlug(value: string | null) {
   return /^[a-z0-9-]{1,240}$/.test(slug) ? slug : "";
 }
 
-export function parseDirectoryOptions(params: URLSearchParams) {
+/** Cookie holding the view chosen in dashboard preferences. */
+export const IDEA_VIEW_COOKIE = "fynda-idea-view";
+export const IDEA_VIEWS: { value: DirectoryView; label: string }[] = [
+  { value: "split", label: "Three columns" },
+  { value: "grid", label: "Grid" },
+  { value: "list", label: "List" },
+  { value: "table", label: "Table" },
+];
+export function directoryView(value: string | null | undefined, fallback: DirectoryView = "split"): DirectoryView {
+  return IDEA_VIEWS.find((view) => view.value === value)?.value ?? fallback;
+}
+
+export function parseDirectoryOptions(params: URLSearchParams, preferredView: DirectoryView = "split") {
   const sort = params.get("sort");
   const bucket = (params.get("bucket") ?? "").toLowerCase();
   const view = params.get("view");
@@ -26,7 +38,7 @@ export function parseDirectoryOptions(params: URLSearchParams) {
     bucket: bucket === "none" || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(bucket) ? bucket : "",
     saved: params.get("saved") === "1",
     featured: params.get("featured") === "1",
-    view: (view === "table" || view === "list" || view === "grid" ? view : "split") as DirectoryView,
+    view: directoryView(view, preferredView),
     idea: directoryIdeaSlug(params.get("idea")),
   };
 }

@@ -5,6 +5,7 @@ import { parseDirectoryOptions, compareDirectoryIdeas } from "../lib/ideas/direc
 test("directory URLs validate controls and preserve typed search spaces", () => {
   assert.deepEqual(parseDirectoryOptions(new URLSearchParams("q=AI+&page=-2&sort=sql&bucket=admin&view=unknown")), { q: "AI ", page: 1, sort: "updated", bucket: "", view: "split", featured: false, saved: false, idea: "" });
   assert.equal(parseDirectoryOptions(new URLSearchParams()).view, "split");
+  assert.equal(parseDirectoryOptions(new URLSearchParams(), "table").view, "table");
   assert.equal(parseDirectoryOptions(new URLSearchParams("view=grid")).view, "grid");
   const selected = parseDirectoryOptions(new URLSearchParams("page=2.5&sort=oldest&bucket=none&view=list&featured=1&saved=1"));
   assert.equal(parseDirectoryOptions(new URLSearchParams("view=table&q=Roblox")).view, "table");

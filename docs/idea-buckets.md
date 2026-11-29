@@ -4,6 +4,7 @@ Every signed-in user sorts published ideas into their own private buckets. An id
 
 - Tables: `idea_buckets`, `idea_bucket_items` (`data/sql/45_idea_buckets.sql`). The migration copied the earlier fixed stages from `user_idea_progress`, which is no longer read.
 - API: `GET/POST /api/buckets`, `PATCH/DELETE /api/buckets/{id}`, `POST /api/buckets/move`. The owner always comes from verified authentication.
+- The ideas page view (three columns, grid, list, table) is chosen in dashboard preferences and stored in the `fynda-idea-view` cookie.
 - UI: a Bucket section in the ideas page Filter dropdown (`?bucket=<id>` or `none`), buttons beside the open idea, a select on cards, table rows and previews, and the dashboard's Buckets section.
 
 ## Inline listing edits

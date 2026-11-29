@@ -1,0 +1,25 @@
+/* Ported from the Fynda Tech tool chat: a raised pill with a spinning accent ring while focused. */
+@property --idea-chat-angle { syntax:"<angle>"; initial-value:0deg; inherits:false; }
+@keyframes idea-chat-spin { to { --idea-chat-angle:360deg; } }
+.idea-chat { flex-shrink:0; padding:12px 24px; border-top:1px solid var(--card-border); background:var(--background-warm); }
+.idea-chat-panel { margin-bottom:12px; }
+.idea-chat-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; color:var(--muted); font-size:12px; font-weight:550; }
+.idea-chat-head span { margin-left:4px; padding:2px 6px; border-radius:4px; background:var(--card-muted); font-size:10px; font-weight:650; letter-spacing:.04em; text-transform:uppercase; }
+.idea-chat-head button { display:grid; place-items:center; width:24px; height:24px; border-radius:6px; cursor:pointer; }
+.idea-chat-log { display:grid; gap:8px; max-height:30dvh; overflow-y:auto; }
+.idea-chat-log p { justify-self:start; max-width:85%; padding:8px 14px; border:1px solid var(--card-border); border-radius:16px 16px 16px 6px; background:var(--card); font-size:13px; line-height:1.5; }
+.idea-chat-log p[data-role=user] { justify-self:end; border-color:var(--foreground); border-radius:16px 16px 6px 16px; background:var(--foreground); color:var(--background); }
+.idea-chat-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.idea-chat-chips button { padding:6px 14px; border:1px solid var(--card-border); border-radius:9999px; background:var(--card); color:var(--muted); font-size:12.5px; box-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 10px -6px rgba(0,0,0,.18); cursor:pointer; }
+.idea-chat-chips button:hover { border-color:var(--accent-border); color:var(--foreground); }
+.idea-chat-field { position:relative; display:flex; align-items:center; gap:10px; padding:6px 6px 6px 16px; border:1px solid var(--card-border); border-radius:9999px; background:var(--card); box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 28px -10px rgba(0,0,0,.22); }
+.idea-chat-field::before { content:""; position:absolute; inset:-2px; padding:2px; border-radius:inherit; background:conic-gradient(from var(--idea-chat-angle), transparent 0 55%, color-mix(in srgb, var(--accent) 70%, transparent) 75%, #ffb199 88%, transparent 100%); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity:0; pointer-events:none; transition:opacity .22s ease; }
+.idea-chat-field:focus-within { border-color:transparent; box-shadow:0 0 0 4px var(--accent-glow),0 14px 32px -12px color-mix(in srgb, var(--accent) 45%, transparent); }
+.idea-chat-field:focus-within::before { opacity:1; }
+.idea-chat-field > svg { flex-shrink:0; color:var(--accent); }
+.idea-chat-field input { flex:1; min-width:0; height:36px; background:transparent; font-size:14px; outline:none; }
+.idea-chat-field > button { display:grid; place-items:center; width:36px; height:36px; flex-shrink:0; border-radius:9999px; background:var(--accent); color:#fff; cursor:pointer; }
+.idea-chat-field > button:disabled { background:var(--muted-2); opacity:.55; cursor:default; }
+.idea-chat button:focus-visible { outline:2px solid var(--ring); outline-offset:2px; }
+@media (prefers-reduced-motion:no-preference) { .idea-chat-field:focus-within::before { animation:idea-chat-spin 2.8s linear infinite; } }
+@media (max-width:640px) { .idea-chat { padding:10px 12px; } }

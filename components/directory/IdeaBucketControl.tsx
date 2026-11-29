@@ -61,7 +61,7 @@ export function IdeaBucketControl({ ideaId, compact = false }: { ideaId: string;
         const bucket = await create(name);
         return bucket ? move(ideaId, bucket.id) : false;
       }} />
-      <p className="idea-bucket-hint" aria-live="polite">{busy ? "Saving…" : current ? "Only you see this. Click again to remove." : "Only you see this."}</p>
+      {busy ? <p className="idea-bucket-hint" role="status">Saving…</p> : null}
       {problem}
     </div>
   );

@@ -4,9 +4,9 @@ import { getApiUser } from "@/lib/auth/get-api-user";
 import { listCategories } from "@/lib/db/categories-db";
 import { getProfileById } from "@/lib/db/profile";
 import { ideasDirectory } from "@/lib/ideas/directory";
-import { parseDirectoryOptions } from "@/lib/ideas/directory-options";
+import { directoryView, IDEA_VIEW_COOKIE, parseDirectoryOptions } from "@/lib/ideas/directory-options";
 import { pageDescClass, pageTitleClass } from "@/lib/ui-classes";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -23,7 +23,8 @@ export default async function IdeasPage({
 }) {
   const sp = await searchParams;
   const params = new URLSearchParams(Object.entries(sp).flatMap(([key, value]) => typeof value === "string" ? [[key, value]] : []));
-  const options = parseDirectoryOptions(params);
+  const preferredView = directoryView((await cookies()).get(IDEA_VIEW_COOKIE)?.value);
+  const options = parseDirectoryOptions(params, preferredView);
   const auth = await getApiUser(new Request("http://localhost/ideas", { headers: await headers() }));
   const profile = auth ? await getProfileById(auth.userId) : null;
   const canEdit = profile?.role === "admin";
@@ -51,6 +52,7 @@ export default async function IdeasPage({
             initialQuery={options.q}
             initialUserId={auth?.userId ?? null}
             initialBuckets={result.buckets}
+            preferredView={preferredView}
             initialError={error}
             canEdit={canEdit}
             categories={categories.map((category) => ({ id: String(category.id), name: category.name }))}

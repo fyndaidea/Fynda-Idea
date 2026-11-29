@@ -5,6 +5,7 @@ import { toast } from "@/lib/toast";
 import { useAuth } from "@/lib/auth-context";
 import { btnPrimaryClass, inputClass, panelClass } from "@/lib/ui-classes";
 import { ShimmerBlock } from "@/components/ui/Shimmer";
+import { IdeaViewPreference } from "./IdeaViewPreference";
 
 function PreferencesSkeleton() {
   return (
@@ -104,6 +105,7 @@ export default function PreferencesContent() {
           </button>
         </div>
       </section>
+      <IdeaViewPreference />
     </div>
   );
 }
