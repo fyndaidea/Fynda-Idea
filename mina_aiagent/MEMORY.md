@@ -25,6 +25,10 @@ Update this file when the user gives a lasting preference or when a major captur
 
 ## Last pass
 
+### Robot company (2026-12-01)
+
+- Appended Nik's “Add Idea - robot company” note to the existing keeper **Physical AI / robotics (see, reason, move)**, which already holds the 2026-11-29 “robotics company” note. No new listing, merge or stage change. [Capture](./captures/2026-12-01-robot-company.md).
+
 ### Sixteen idea notes (2026-11-29)
 
 - Published 13 new ideas (To review bucket) and appended 3 notes to existing keepers (virtual staging/interior design, physical AI/robotics, delivery company). Confirm the rice variety written as “Kalamauk”. [Capture](./captures/2026-11-29-sixteen-notes.md).
