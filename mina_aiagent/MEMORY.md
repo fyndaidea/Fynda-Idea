@@ -25,6 +25,10 @@ Update this file when the user gives a lasting preference or when a major captur
 
 ## Last pass
 
+### Amazon KDP (2026-12-03)
+
+- Published **Amazon KDP publishing business** (To review bucket), linked to the digital products keeper. Capture only, no research.
+
 ### Robot company (2026-12-01)
 
 - Appended Nik's “Add Idea - robot company” note to the existing keeper **Physical AI / robotics (see, reason, move)**, which already holds the 2026-11-29 “robotics company” note. No new listing, merge or stage change. [Capture](./captures/2026-12-01-robot-company.md).
