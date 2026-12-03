@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import FavoriteButton from "@/components/favorites/FavoriteButton";
 import { ShimmerBlock } from "@/components/ui/Shimmer";
 import type { Idea } from "@/lib/db/ideas-db";
@@ -149,10 +149,10 @@ export function IdeasSplitView({
             <p>Its details open here.</p>
           </div>
         ) : current ? (
-          <>
-            <IdeaReading key={current.id} idea={current} />
-            <IdeaChatBox key={current.id} title={current.title} />
-          </>
+          <Fragment key={current.id}>
+            <IdeaReading idea={current} />
+            <IdeaChatBox title={current.title} />
+          </Fragment>
         ) : error ? (
           <div role="alert" className="idea-preview-error ideas-split-message">
             <p>Couldn’t load this idea.</p>
