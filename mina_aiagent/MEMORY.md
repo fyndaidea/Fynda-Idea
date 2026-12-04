@@ -27,7 +27,7 @@ Update this file when the user gives a lasting preference or when a major captur
 
 ### Trading, daycare, elder care, Amboras (2026-12-04)
 
-- New: **Trading platform** (To review). Appended: Daycare keeper, **Senior care centers**, and the AI-native Shopify alternative (“Amborus” read as Amboras, amboras.com). Capture only.
+- New: **Trading platform** (To review). Daycare already holds the same note (2026-10-05), so nothing added. Appended: **Senior care centers** and the AI-native Shopify alternative (“Amborus” read as Amboras, amboras.com). Capture only.
 
 ### Amazon KDP (2026-12-03)
 
