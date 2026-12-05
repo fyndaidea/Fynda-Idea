@@ -44,6 +44,8 @@ export function IdeasSplitView({
   const [retry, setRetry] = useState(0);
   const loadedRef = useRef(loaded);
   useEffect(() => { loadedRef.current = loaded; }, [loaded]);
+  const onSelectRef = useRef(onSelect);
+  useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
 
   useEffect(() => {
     if (!selectedSlug) return;
@@ -76,6 +78,11 @@ export function IdeasSplitView({
           signal: controller.signal,
           cache: "no-store",
         });
+        if (response.status === 404) {
+          // The linked idea no longer exists (deleted or renamed): drop the stale selection instead of showing an error.
+          if (!controller.signal.aborted) onSelectRef.current("");
+          return;
+        }
         if (!response.ok) throw new Error("Could not load idea");
         const data = await response.json() as { idea?: Idea };
         if (!data.idea || data.idea.slug !== selectedSlug || typeof data.idea.body !== "string") throw new Error("Invalid idea");
