@@ -13,12 +13,9 @@ import {
   type DashboardSection,
 } from "@/components/dashboard/DashboardNav";
 import { PurchasesSection } from "@/components/dashboard/PurchasesSection";
-import {
-  DashboardOverview,
-  DashboardSavedSection,
-  firstName,
-  greetingTitle,
-} from "@/components/dashboard/UserDashboard";
+import { HomeTab } from "@/components/dashboard/HomeTab";
+import { SavedTab } from "@/components/dashboard/SavedTab";
+import { firstName, greetingTitle } from "@/components/dashboard/UserDashboard";
 import { isAdminRole } from "@/lib/auth/roles";
 import { useAuth } from "@/lib/auth-context";
 
@@ -82,11 +79,11 @@ function DashboardBody() {
         ) : active === "ideas" ? (
           <IdeaTracker />
         ) : active === "saved" ? (
-          <DashboardSavedSection />
+          <SavedTab key={user?.id} />
         ) : active === "purchases" ? (
           <PurchasesSection key={user?.id} />
         ) : (
-          <DashboardOverview />
+          <HomeTab key={user?.id} />
         )}
       </div>
     </div>
