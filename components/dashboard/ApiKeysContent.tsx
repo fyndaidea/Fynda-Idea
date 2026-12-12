@@ -22,8 +22,9 @@ import {
 } from "@/components/ui/DialogShell";
 import { ShimmerBlock } from "@/components/ui/Shimmer";
 import { Check, Copy, KeyRound } from "lucide-react";
+import { ApiKeysTable } from "@/components/dashboard/ApiKeysTable";
 
-type ApiKeyRow = {
+export type ApiKeyRow = {
   id: string;
   name: string;
   keyPreview: string;
@@ -35,7 +36,7 @@ type ApiKeyRow = {
   mcpFullAccess: boolean;
 };
 
-function formatDate(iso: string) {
+export function formatDate(iso: string) {
   try {
     return new Intl.DateTimeFormat(undefined, {
       dateStyle: "medium",
@@ -326,169 +327,18 @@ function AdminApiKeysContent() {
         </div>
       ) : null}
 
-      <section className={`${panelClass} p-5 sm:p-6`}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="dash-kicker">Connector</p>
-            <h2 className="mt-1 text-lg font-bold tracking-tight text-[color:var(--foreground)]">
-              MCP URL
-            </h2>
-            <p className="mt-1 max-w-xl text-sm leading-relaxed text-[color:var(--muted)]">
-              Paste into Claude or any MCP client. Auth with OAuth or a Bearer{" "}
-              <code className="text-xs">sk_live_…</code> key.
-            </p>
-          </div>
-          {mcpUrl ? (
-            <button
-              type="button"
-              onClick={() => void copyToClipboard(mcpUrl)}
-              className={`${btnSecondaryClass} gap-2`}
-            >
-              {copyNotice === "Copied to clipboard" ? (
-                <>
-                  <Check className="h-4 w-4" strokeWidth={2} aria-hidden />
-                  Copied
-                </>
-              ) : (
-                <>
-                  <Copy className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-                  Copy URL
-                </>
-              )}
-            </button>
-          ) : null}
-        </div>
-        {mcpUrl ? (
-          <code className="mt-4 block break-all rounded-xl bg-[color:var(--background-warm)] px-3 py-2.5 font-mono text-[11px] leading-relaxed text-[color:var(--foreground)] sm:text-[13px]">
-            {mcpUrl}
-          </code>
-        ) : (
-          <ShimmerBlock className="mt-4 h-12 w-full" rounded="rounded-xl" />
-        )}
-      </section>
-
-      <section className={`${panelClass} p-5 sm:p-6`}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="dash-kicker">Keys</p>
-            <h2 className="mt-1 text-lg font-bold tracking-tight text-[color:var(--foreground)]">
-              Your API keys
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-[color:var(--muted)]">
-              Secrets are hashed after creation — copy the full key when it’s shown.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowCreateModal(true)}
-            disabled={loading}
-            className={btnPrimaryClass}
-          >
-            Create key
-          </button>
-        </div>
-
-        <div className="mt-5">
-          {loading ? (
-            <div className="space-y-4" aria-busy="true" aria-label="Loading API keys">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="flex gap-3">
-                  <ShimmerBlock className="h-10 w-10 shrink-0" rounded="rounded-xl" />
-                  <div className="min-w-0 flex-1 space-y-2 py-1">
-                    <ShimmerBlock className="h-3.5 w-[55%]" />
-                    <ShimmerBlock className="h-3 w-[40%]" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : apiKeys.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[color:var(--card-border)] bg-[color:var(--background-warm)]/60 px-4 py-10 text-center">
-              <KeyRound
-                className="mx-auto h-5 w-5 text-[color:var(--muted-2)]"
-                strokeWidth={1.75}
-                aria-hidden
-              />
-              <p className="mt-3 text-sm text-[color:var(--muted)]">No API keys yet.</p>
-              <button
-                type="button"
-                onClick={() => setShowCreateModal(true)}
-                className="mt-3 inline-flex text-sm font-semibold text-[color:var(--accent)] hover:underline"
-              >
-                Create your first key →
-              </button>
-            </div>
-          ) : (
-            <ul className="divide-y divide-[color:var(--card-border)]">
-              {apiKeys.map((apiKey) => (
-                <li key={apiKey.id} className="py-4 first:pt-0 last:pb-0">
-                  <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div className="flex min-w-0 flex-1 gap-3">
-                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[color:var(--card-border)] bg-[color:var(--background-warm)] text-[color:var(--muted)]">
-                        <KeyRound className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-[color:var(--foreground)]">
-                            {apiKey.name}
-                          </span>
-                          <span
-                            className={[
-                              "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-                              apiKey.status === "Active"
-                                ? "bg-emerald-50 text-emerald-700"
-                                : "bg-[color:var(--background-warm)] text-[color:var(--muted)]",
-                            ].join(" ")}
-                          >
-                            {apiKey.status}
-                          </span>
-                        </div>
-                        <code className="mt-1 block truncate font-mono text-xs text-[color:var(--muted)]">
-                          {apiKey.keyPreview}
-                        </code>
-                        <p className="mt-2 text-xs text-[color:var(--muted)]">
-                          Created {formatDate(apiKey.created)}
-                          {" · "}
-                          Last used {apiKey.lastUsed ? formatDate(apiKey.lastUsed) : "never"}
-                          {" · "}
-                          {apiKey.usage} requests
-                        </p>
-                        <p className="mt-0.5 text-xs text-[color:var(--muted)]">
-                          MCP · {formatMcpAccess(apiKey)}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap gap-2 lg:justify-end">
-                      <button
-                        type="button"
-                        onClick={() => openEditPermissions(apiKey)}
-                        className={btnSecondaryClass}
-                      >
-                        Permissions
-                      </button>
-                      {apiKey.status === "Active" ? (
-                        <button
-                          type="button"
-                          onClick={() => void handleRevokeKey(apiKey.id)}
-                          className={btnSecondaryClass}
-                        >
-                          Revoke
-                        </button>
-                      ) : null}
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(apiKey.id)}
-                        className="inline-flex h-10 items-center justify-center rounded-full border border-red-200 bg-[color:var(--card)] px-4 text-sm font-semibold text-red-600 transition hover:bg-red-50"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
+      <ApiKeysTable
+        mcpUrl={mcpUrl}
+        copied={copyNotice === "Copied to clipboard"}
+        onCopyUrl={() => void copyToClipboard(mcpUrl)}
+        apiKeys={apiKeys}
+        loading={loading}
+        accessLabel={formatMcpAccess}
+        onCreate={() => setShowCreateModal(true)}
+        onPermissions={openEditPermissions}
+        onRevoke={(id) => void handleRevokeKey(id)}
+        onDelete={setConfirmDeleteId}
+      />
 
       {mounted && showCreateModal
         ? createPortal(
