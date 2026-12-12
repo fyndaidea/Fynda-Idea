@@ -10,7 +10,7 @@ import { HeaderPreferencesButton } from "@/components/HeaderPreferencesButton";
 import { SiteSearchTrigger } from "@/components/search/SiteSearch";
 import { cx } from "@/components/ui";
 import UserMenu from "./UserMenu";
-import { NavLayoutToggle, SideNav, type SideSection } from "@/components/nav/side-nav";
+import { SideNav, type SideSection } from "@/components/nav/side-nav";
 
 type NavLeaf = { href: string; label: string; match: (path: string) => boolean };
 
@@ -103,7 +103,6 @@ export default function SiteHeader({ navVisibility }: { navVisibility: SiteNavVi
 
         <div className="relative z-10 flex shrink-0 items-center gap-1 sm:gap-2">
           <SiteSearchTrigger />
-          <NavLayoutToggle />
           <HeaderPreferencesButton />
           <Link
             href="/submit"
