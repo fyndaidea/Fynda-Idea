@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth-context";
 import { btnPrimaryClass, inputClass, panelClass } from "@/lib/ui-classes";
 import { ShimmerBlock } from "@/components/ui/Shimmer";
 import { IdeaViewPreference } from "./IdeaViewPreference";
+import { NavLayoutSetting } from "@/components/nav/side-nav";
 
 function PreferencesSkeleton() {
   return (
@@ -78,6 +79,9 @@ export default function PreferencesContent() {
 
   return (
     <div className="space-y-6">
+      <div className={`${panelClass} p-5 sm:p-6`}>
+        <NavLayoutSetting />
+      </div>
       <section className={`${panelClass} max-w-2xl p-5 sm:p-6`}>
         <p className="dash-kicker">Profile</p>
         <h2 className="mt-1 text-lg font-bold tracking-tight text-[color:var(--foreground)]">

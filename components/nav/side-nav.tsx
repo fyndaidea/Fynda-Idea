@@ -6,10 +6,11 @@ import { createPortal } from "react-dom";
 import {
   ArrowDownRight, ArrowUpRight, BarChart3, BookOpen, Briefcase, Building2, CalendarDays, ChevronDown, ChevronRight,
   Circle, CircleDollarSign, Cpu, Factory, FlaskConical, Globe, Hammer, Heart, Home, KeyRound, Landmark, Layers,
-  LayoutGrid, Library, Lightbulb, Mail, Megaphone, MessagesSquare, Newspaper, Package, Palette, PieChart, Plug,
+  LayoutGrid, Library, Lightbulb, Mail, Megaphone, MessagesSquare, Newspaper, Package, Palette, PanelLeft, PanelTop, PieChart, Plug,
   Search, Share2, Shapes, ShoppingBag, Sparkles, Swords, Target, Trash2, TrendingUp, Trophy, UserRound, Users, Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 export type SideLink = { href: string; label: string; active?: boolean; onClick?: (event: MouseEvent<HTMLAnchorElement>) => void };
 export type SideSection = { label?: string; links: SideLink[] };
@@ -28,53 +29,62 @@ const ICONS: Record<string, LucideIcon> = {
 };
 const iconFor = (href: string) => ICONS[href.split(/[?#]/)[0]!.split("/")[1] ?? ""] ?? Circle;
 
-const KEY = "fynda-nav-layout";
-const CHANGED = "fynda-nav-layout-changed";
 /** The sidebar is a desktop layout; smaller screens keep the header and its menu. */
 const WIDE = "(min-width: 1024px)";
 
-// Kept here too, so the switch still works when storage is blocked.
-let chosen: boolean | null = null;
+type Layout = "sidebar" | "header";
 
-function readChosen() {
-  if (chosen === null) {
-    try {
-      // The sidebar is the default; only someone who closed it gets the header.
-      chosen = window.localStorage.getItem(KEY) !== "top";
-    } catch {
-      chosen = true;
-    }
+// Nothing is kept in the browser: the lasting choice is on the account, set from Settings.
+let saved: Layout | null = null;
+/** What the edge tab was last clicked to, for this visit only. */
+let override: boolean | null = null;
+let watching = false;
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((listener) => listener());
+
+const layoutOf = (user: { user_metadata?: Record<string, unknown> } | null | undefined): Layout =>
+  user?.user_metadata?.nav_layout === "header" ? "header" : "sidebar";
+
+/** Reads the signed-in account's choice; visitors get the sidebar. */
+function watchAccount() {
+  if (watching) return;
+  watching = true;
+  try {
+    const supabase = createClient();
+    const apply = (layout: Layout) => {
+      if (layout === saved) return;
+      saved = layout;
+      notify();
+    };
+    supabase.auth.onAuthStateChange((event, session) => {
+      // The stored session can be older than the account, so it only fills the gap until getUser answers.
+      if (event !== "INITIAL_SESSION" || saved === null) apply(layoutOf(session?.user));
+    });
+    void supabase.auth.getUser().then(({ data }) => apply(layoutOf(data.user))).catch(() => {});
+  } catch {
+    // Accounts are not set up here: the sidebar stays the default.
   }
-  return chosen;
 }
 
 function subscribe(listener: () => void) {
   const media = window.matchMedia(WIDE);
-  const stored = (event: StorageEvent) => {
-    if (event.key !== KEY) return;
-    chosen = event.newValue !== "top";
-    listener();
-  };
-  window.addEventListener(CHANGED, listener);
-  window.addEventListener("storage", stored);
+  listeners.add(listener);
   media.addEventListener("change", listener);
   return () => {
-    window.removeEventListener(CHANGED, listener);
-    window.removeEventListener("storage", stored);
+    listeners.delete(listener);
     media.removeEventListener("change", listener);
   };
 }
 
-function setSideNav(open: boolean) {
-  // Only a click animates; a page that loads with the sidebar open just shows it.
-  document.documentElement.setAttribute("data-side-anim", "");
-  chosen = open;
-  try {
-    window.localStorage.setItem(KEY, open ? "side" : "top");
-  } catch {
-    // Storage is blocked: the choice lasts until the page is reloaded.
-  }
-  window.dispatchEvent(new Event(CHANGED));
+const wantsSidebar = () => override ?? saved !== "header";
+
+// Only a change the person makes animates, not a page load.
+const animate = () => document.documentElement.setAttribute("data-side-anim", "");
+
+function toggleSideNav() {
+  animate();
+  override = !wantsSidebar();
+  notify();
 }
 
 const EASE = "cubic-bezier(.22,1,.36,1)";
@@ -91,9 +101,6 @@ function markClosed(closed: boolean) {
   if (!closed) marker?.remove();
   else if (!marker) document.head.appendChild(Object.assign(document.createElement("meta"), { id: CLOSED }));
 }
-
-/** Runs while the server's HTML is parsed, so a closed sidebar never flashes open. */
-const BOOT = `try{if(localStorage.getItem("${KEY}")==="top"){var m=document.createElement("meta");m.id="${CLOSED}";document.head.appendChild(m)}}catch(e){}`;
 
 const CSS = `
 @media ${WIDE} {
@@ -139,21 +146,18 @@ html[data-side-anim] .side-nav[data-open] .side-nav-section { animation:side-nav
 /** The navigation as a sidebar, pulled out with the tab on the left edge. */
 export function SideNav({ sections, brand }: { sections: SideSection[]; brand: ReactNode }) {
   const wide = useSyncExternalStore(subscribe, () => window.matchMedia(WIDE).matches, () => false);
-  // Unknown (null) on the server and while hydrating.
-  const preference = useSyncExternalStore<boolean | null>(subscribe, readChosen, () => null);
-  const open = wide && preference === true;
+  const preference = useSyncExternalStore(subscribe, wantsSidebar, () => true);
+  const open = wide && preference;
   const [folded, setFolded] = useState<string[]>([]);
 
-  useEffect(() => {
-    if (preference !== null) markClosed(!preference);
-  }, [preference]);
+  useEffect(watchAccount, []);
+  useEffect(() => markClosed(!preference), [preference]);
 
   const label = open ? "Close sidebar" : "Open sidebar";
 
   return (
     <>
       <style>{CSS}</style>
-      {preference === null ? <script dangerouslySetInnerHTML={{ __html: BOOT }} /> : null}
       {wide
         ? createPortal(
             <>
@@ -193,7 +197,7 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                   })}
                 </nav>
               </aside>
-              <button type="button" className="side-nav-tab" data-open={open || undefined} onClick={() => setSideNav(!open)} aria-label={label} aria-expanded={open}>
+              <button type="button" className="side-nav-tab" data-open={open || undefined} onClick={toggleSideNav} aria-label={label} aria-expanded={open}>
                 <ChevronRight size={15} aria-hidden />
                 <span className="side-nav-tip" aria-hidden>{label}</span>
               </button>
@@ -202,5 +206,60 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
           )
         : null}
     </>
+  );
+}
+
+const SETTING_CSS = `
+.nav-setting { display:grid; gap:10px; }
+.nav-setting h3 { margin:0; font-size:15px; font-weight:650; }
+.nav-setting p { margin:0; font-size:13px; line-height:1.6; color:${MUTED}; }
+.nav-setting-options { display:flex; flex-wrap:wrap; gap:8px; }
+.nav-setting-options button { display:flex; align-items:center; gap:8px; padding:9px 14px; border:1px solid ${LINE}; border-radius:10px; background:${PANEL}; color:inherit; font-size:13px; font-weight:550; cursor:pointer; }
+.nav-setting-options button[aria-pressed="true"] { border-color:var(--accent, currentColor); background:var(--accent-muted, ${HOVER}); color:var(--accent, inherit); }
+.nav-setting-options button:disabled { cursor:default; opacity:.6; }
+`;
+
+const CHOICES = [
+  { layout: "sidebar", label: "Sidebar", Icon: PanelLeft },
+  { layout: "header", label: "Header", Icon: PanelTop },
+] as const;
+
+/** Shows a choice just saved in Settings, over whatever the tab was last clicked to. */
+function applyChoice(layout: Layout) {
+  animate();
+  saved = layout;
+  override = null;
+  notify();
+}
+
+/** The Settings control for where the menu sits. Saved to the account, not the browser. */
+export function NavLayoutSetting() {
+  const current = useSyncExternalStore(subscribe, () => saved, () => null);
+  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  useEffect(watchAccount, []);
+
+  async function choose(layout: Layout) {
+    setStatus("saving");
+    const { error } = await createClient().auth.updateUser({ data: { nav_layout: layout } });
+    if (error) return setStatus("error");
+    applyChoice(layout);
+    setStatus("saved");
+  }
+
+  return (
+    <section className="nav-setting">
+      <style>{SETTING_CSS}</style>
+      <h3>Navigation</h3>
+      <p>Where the menu sits on larger screens. Saved to your account.</p>
+      <div className="nav-setting-options">
+        {CHOICES.map(({ layout, label, Icon }) => (
+          <button key={layout} type="button" aria-pressed={current === layout} disabled={current === null || status === "saving"} onClick={() => void choose(layout)}>
+            <Icon size={16} aria-hidden />
+            {label}
+          </button>
+        ))}
+      </div>
+      <p role="status">{status === "saving" ? "Saving…" : status === "saved" ? "Saved." : status === "error" ? "Could not save. Try again." : ""}</p>
+    </section>
   );
 }
