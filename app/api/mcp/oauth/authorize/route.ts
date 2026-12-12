@@ -51,7 +51,7 @@ function authorizeHtml(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>${title}</title>
+  <title>Fynda</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 420px; margin: 48px auto; padding: 0 16px; color: #111; }
     .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }

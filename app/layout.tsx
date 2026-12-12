@@ -25,10 +25,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: {
-    default: PRODUCT_WORDMARK,
-    template: `%s · ${PRODUCT_NAME}`,
-  },
+  title: { default: "Fynda", template: "Fynda" },
   description: PRODUCT_TAGLINE,
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??

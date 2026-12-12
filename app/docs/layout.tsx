@@ -6,7 +6,6 @@ import { showAdminDocs } from "@/lib/docs/config";
 import { loadManifest } from "@/lib/docs/manifest";
 
 export const metadata: Metadata = {
-  title: "Documentation",
   description: "Guides for Fynda Idea — browsing ideas, submissions, and accounts.",
 };
 
