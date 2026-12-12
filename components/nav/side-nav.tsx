@@ -39,9 +39,10 @@ let chosen: boolean | null = null;
 function readChosen() {
   if (chosen === null) {
     try {
-      chosen = window.localStorage.getItem(KEY) === "side";
+      // The sidebar is the default; only someone who closed it gets the header.
+      chosen = window.localStorage.getItem(KEY) !== "top";
     } catch {
-      chosen = false;
+      chosen = true;
     }
   }
   return chosen;
@@ -51,7 +52,7 @@ function subscribe(listener: () => void) {
   const media = window.matchMedia(WIDE);
   const stored = (event: StorageEvent) => {
     if (event.key !== KEY) return;
-    chosen = event.newValue === "side";
+    chosen = event.newValue !== "top";
     listener();
   };
   window.addEventListener(CHANGED, listener);
@@ -82,9 +83,23 @@ const MUTED = "var(--muted-foreground, var(--muted, #777))";
 const HOVER = "var(--card-muted, rgba(127,127,127,.1))";
 const PANEL = "var(--card, var(--background, #fff))";
 
+/** Present in <head> while the sidebar is closed. An element, not an attribute, so hydration is unaffected. */
+const CLOSED = "fynda-side-closed";
+
+function markClosed(closed: boolean) {
+  const marker = document.getElementById(CLOSED);
+  if (!closed) marker?.remove();
+  else if (!marker) document.head.appendChild(Object.assign(document.createElement("meta"), { id: CLOSED }));
+}
+
+/** Runs while the server's HTML is parsed, so a closed sidebar never flashes open. */
+const BOOT = `try{if(localStorage.getItem("${KEY}")==="top"){var m=document.createElement("meta");m.id="${CLOSED}";document.head.appendChild(m)}}catch(e){}`;
+
 const CSS = `
-html[data-side-nav] body { padding-left:16rem; }
-html[data-side-nav] [data-side-hide] { display:none !important; }
+@media ${WIDE} {
+  html:not(:has(#${CLOSED})) body { padding-left:16rem; }
+  html:not(:has(#${CLOSED})) [data-side-hide] { display:none !important; }
+}
 .side-nav { position:fixed; top:0; bottom:0; left:0; z-index:54; display:flex; width:16rem; flex-direction:column; border-right:1px solid ${LINE}; background:${PANEL}; color:var(--foreground, inherit); transform:translateX(-100%); visibility:hidden; }
 .side-nav[data-open] { transform:none; visibility:visible; box-shadow:6px 0 24px -18px rgba(0,0,0,.25); }
 .side-nav-brand { display:flex; min-height:56px; flex-shrink:0; align-items:center; padding:0 18px; border-bottom:1px solid ${LINE}; }
@@ -124,20 +139,21 @@ html[data-side-anim] .side-nav[data-open] .side-nav-section { animation:side-nav
 /** The navigation as a sidebar, pulled out with the tab on the left edge. */
 export function SideNav({ sections, brand }: { sections: SideSection[]; brand: ReactNode }) {
   const wide = useSyncExternalStore(subscribe, () => window.matchMedia(WIDE).matches, () => false);
-  const open = useSyncExternalStore(subscribe, () => readChosen() && window.matchMedia(WIDE).matches, () => false);
+  // Unknown (null) on the server and while hydrating.
+  const preference = useSyncExternalStore<boolean | null>(subscribe, readChosen, () => null);
+  const open = wide && preference === true;
   const [folded, setFolded] = useState<string[]>([]);
 
   useEffect(() => {
-    if (!open) return;
-    document.documentElement.setAttribute("data-side-nav", "");
-    return () => document.documentElement.removeAttribute("data-side-nav");
-  }, [open]);
+    if (preference !== null) markClosed(!preference);
+  }, [preference]);
 
   const label = open ? "Close sidebar" : "Open sidebar";
 
   return (
     <>
       <style>{CSS}</style>
+      {preference === null ? <script dangerouslySetInnerHTML={{ __html: BOOT }} /> : null}
       {wide
         ? createPortal(
             <>
