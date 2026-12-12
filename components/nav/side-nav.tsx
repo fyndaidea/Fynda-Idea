@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -105,8 +106,10 @@ function markClosed(closed: boolean) {
 const CSS = `
 @media ${WIDE} {
   html:not(:has(#${CLOSED})) body { padding-left:16rem; }
-  html:not(:has(#${CLOSED})) [data-side-hide] { display:none !important; }
+  html:not(:has(#${CLOSED})) :is([data-side-hide], [data-side-title]) { display:none !important; }
+  html:not(:has(#${CLOSED})) [data-side-flat] { border-bottom:0 !important; padding-bottom:0 !important; }
 }
+.side-nav-title { order:-1; min-width:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:18px; font-weight:700; letter-spacing:-.02em; }
 .side-nav { position:fixed; top:0; bottom:0; left:0; z-index:54; display:flex; width:16rem; flex-direction:column; border-right:1px solid ${LINE}; background:${PANEL}; color:var(--foreground, inherit); transform:translateX(-100%); visibility:hidden; }
 .side-nav[data-open] { transform:none; visibility:visible; box-shadow:6px 0 24px -18px rgba(0,0,0,.25); }
 .side-nav-brand { display:flex; min-height:56px; flex-shrink:0; align-items:center; padding:0 18px; border-bottom:1px solid ${LINE}; }
@@ -143,12 +146,73 @@ html[data-side-anim] .side-nav[data-open] .side-nav-section { animation:side-nav
 @media (prefers-reduced-motion: reduce) { .side-nav, .side-nav *, .side-nav-tab, .side-nav-tip, html[data-side-anim] body { transition:none !important; animation:none !important; } }
 `;
 
+/** Pages whose heading is more than a title: the home page, the dashboard masthead and the store front. */
+const KEEPS_HEADING = ["/", "/dashboard", "/store"];
+
+/** Hides the heading of a page the sidebar links to, with its subline and rule, and returns what it said. */
+function liftHeading(): string | null {
+  const here = location.pathname.replace(/(.)\/$/, "$1");
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".side-nav-link")];
+  if (KEEPS_HEADING.includes(here) || !links.some((link) => link.pathname === here)) return null;
+  const main = document.querySelector("main");
+  const heading = main?.querySelector("h1");
+  if (!main || !heading?.parentElement) return null;
+
+  const hide = (element: Element) => element.setAttribute("data-side-title", "");
+  hide(heading);
+  for (let p = heading.previousElementSibling; p?.tagName === "P"; p = p.previousElementSibling) hide(p);
+  for (let p = heading.nextElementSibling; p?.tagName === "P"; p = p.nextElementSibling) hide(p);
+
+  // The heading's own wrappers go too once they hold nothing else; anything left loses its rule.
+  let block: HTMLElement | null = heading.parentElement;
+  for (let depth = 0; depth < 2 && block && block !== main; depth++, block = block.parentElement) {
+    if ([...block.children].every((child) => child.hasAttribute("data-side-title"))) hide(block);
+    if (parseFloat(getComputedStyle(block).borderBottomWidth)) block.setAttribute("data-side-flat", "");
+  }
+  return heading.textContent?.trim() || null;
+}
+
+/** The title to show in the header bar, kept current as pages load and change. */
+function useHeaderTitle(wide: boolean) {
+  const pathname = usePathname();
+  const [header, setHeader] = useState<{ title: string; bar: Element } | null>(null);
+
+  useEffect(() => {
+    if (!wide) return;
+    let frame = 0;
+    const lift = () => {
+      const title = liftHeading();
+      const bar = document.querySelector("header [data-side-hide]")?.parentElement;
+      setHeader((last) => (!title || !bar ? null : last?.title === title && last.bar === bar ? last : { title, bar }));
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(lift);
+    };
+    schedule();
+    // Pages that stream in or load on the client get their heading after this runs.
+    const observer = new MutationObserver(schedule);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      for (const name of ["data-side-title", "data-side-flat"]) {
+        document.querySelectorAll(`[${name}]`).forEach((element) => element.removeAttribute(name));
+      }
+    };
+  }, [wide, pathname]);
+
+  return header;
+}
+
 /** The navigation as a sidebar, pulled out with the tab on the left edge. */
 export function SideNav({ sections, brand }: { sections: SideSection[]; brand: ReactNode }) {
   const wide = useSyncExternalStore(subscribe, () => window.matchMedia(WIDE).matches, () => false);
   const preference = useSyncExternalStore(subscribe, wantsSidebar, () => true);
   const open = wide && preference;
   const [folded, setFolded] = useState<string[]>([]);
+
+  const header = useHeaderTitle(wide);
 
   useEffect(watchAccount, []);
   useEffect(() => markClosed(!preference), [preference]);
@@ -158,6 +222,7 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
   return (
     <>
       <style>{CSS}</style>
+      {open && header ? createPortal(<h1 className="side-nav-title">{header.title}</h1>, header.bar) : null}
       {wide
         ? createPortal(
             <>
