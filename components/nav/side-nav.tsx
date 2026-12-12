@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
-export type SideLink = { href: string; label: string; active?: boolean; onClick?: (event: MouseEvent<HTMLAnchorElement>) => void };
+export type SideLink = { href: string; label: string; description?: string; active?: boolean; onClick?: (event: MouseEvent<HTMLAnchorElement>) => void };
 export type SideSection = { label?: string; links: SideLink[] };
 
 /** Icons by destination, so every app's menu gets them without listing them in its config. */
@@ -28,7 +28,25 @@ const ICONS: Record<string, LucideIcon> = {
   "social-networks": Share2, stats: PieChart, store: ShoppingBag, tools: Wrench, "top-gainers": ArrowUpRight,
   "top-losers": ArrowDownRight, trending: TrendingUp, verticals: Layers,
 };
-const iconFor = (href: string) => ICONS[href.split(/[?#]/)[0]!.split("/")[1] ?? ""] ?? Circle;
+const segmentOf = (href: string) => href.split(/[?#]/)[0]!.split("/")[1] ?? "";
+const iconFor = (href: string) => ICONS[segmentOf(href)] ?? Circle;
+
+/** What the hover callout says for a link that brings no description of its own. */
+const DETAILS: Record<string, string> = {
+  "": "The home page", agencies: "Teams you can hire", apps: "Browse the app directory", articles: "Guides and explainers",
+  best: "The top picks in each area", buckets: "Your private lists", build: "Ideas worth building", categories: "Browse by category",
+  charts: "Rankings at a glance", collections: "Lists to start from", communities: "Places where people gather", companies: "Who is behind the products",
+  competitors: "Compare the alternatives", countries: "Browse by country", dashboard: "Your saved items and settings", designs: "Design inspiration",
+  events: "Upcoming events", favorites: "What you have saved", featured: "Picked by our team", founders: "The people behind the products",
+  funding: "Latest funding rounds", ideas: "Ideas worth building", "idea-generator": "Come up with something new", industries: "Industry by industry",
+  investors: "Funds and angels", keywords: "What people search for", markets: "The big picture", models: "Compare foundation models",
+  "new-releases": "Just launched", news: "Latest headlines", newsletter: "Updates by email", niches: "Narrow, specific needs",
+  people: "Influencers and operators", "physical-products": "Hardware and devices", plugins: "Extensions and add-ons", products: "Browse the products",
+  ranks: "Where things rank", removed: "No longer listed", research: "Papers and reports", resources: "Handy references",
+  services: "Help you can hire", "social-networks": "Networks worth following", stats: "The numbers", store: "Digital products to buy",
+  tools: "Software products", "top-gainers": "Rising fastest", "top-losers": "Falling fastest", trending: "Popular right now",
+  verticals: "Industry by industry",
+};
 
 /** The sidebar is a desktop layout; smaller screens keep the header and its menu. */
 const WIDE = "(min-width: 1024px)";
@@ -154,15 +172,20 @@ const CSS = `
 .side-nav-link:hover .side-nav-icon { color:var(--foreground, inherit); transform:scale(1.08); }
 .side-nav-link[aria-current="page"] { background:var(--accent-muted, ${HOVER}); color:var(--accent, inherit); font-weight:650; }
 .side-nav-link[aria-current="page"] .side-nav-icon { background:var(--accent, #555); color:#fff; }
-.side-nav-tip { position:fixed; left:calc(${RAIL_WIDTH} + 6px); z-index:56; padding:6px 10px; border-radius:8px; background:var(--foreground, #111); color:var(--background, #fff); font-size:12px; font-weight:550; line-height:1.2; white-space:nowrap; pointer-events:none; transform:translateY(-50%); }
-.side-nav-tip::before { content:""; position:absolute; top:50%; right:100%; margin-top:-5px; border:5px solid transparent; border-right-color:var(--foreground, #111); }
+.side-nav-tip { position:fixed; left:calc(16rem + 8px); z-index:56; display:flex; width:15rem; gap:10px; padding:12px; transform:translateY(-50%); border:1px solid ${LINE}; border-radius:12px; background:${PANEL}; color:var(--foreground, #111); box-shadow:0 10px 30px -12px rgba(0,0,0,.28); text-align:left; pointer-events:none; animation:side-nav-tip-in .16s ${EASE} .12s both; }
+.side-nav-tip[data-rail] { left:calc(${RAIL_WIDTH} + 8px); }
+.side-nav-tip::before { content:""; position:absolute; top:calc(50% + var(--arrow, 0px)); left:-6px; width:10px; height:10px; margin-top:-5px; transform:rotate(45deg); border-bottom:1px solid ${LINE}; border-left:1px solid ${LINE}; background:${PANEL}; }
+.side-nav-tip .side-nav-icon { color:var(--accent, inherit); background:var(--accent-muted, ${HOVER}); }
+.side-nav-tip-title { display:block; font-size:13px; font-weight:650; line-height:1.3; }
+.side-nav-tip-text { display:block; margin-top:2px; font-size:12px; line-height:1.45; color:${MUTED}; }
+@keyframes side-nav-tip-in { from { opacity:0; margin-left:-6px; } }
 .side-nav :focus-visible { outline:2px solid var(--ring, var(--accent, currentColor)); outline-offset:-2px; }
 html[data-side-anim] body { transition:padding-left .32s ${EASE}; }
 html[data-side-anim] .side-nav { transition:transform .32s ${EASE}, width .32s ${EASE}, visibility 0s .32s; }
 html[data-side-anim] .side-nav[data-open] { transition:transform .32s ${EASE}, width .32s ${EASE}; }
 html[data-side-anim] .side-nav[data-open] .side-nav-section { animation:side-nav-in .4s ${EASE} both; animation-delay:calc(80ms + var(--order) * 55ms); }
 @keyframes side-nav-in { from { opacity:0; transform:translateX(-14px); } }
-@media (prefers-reduced-motion: reduce) { .side-nav, .side-nav *, html[data-side-anim] body { transition:none !important; animation:none !important; } }
+@media (prefers-reduced-motion: reduce) { .side-nav, .side-nav *, .side-nav-tip, html[data-side-anim] body { transition:none !important; animation:none !important; } }
 `;
 
 /** Pages whose heading is more than a title: the home page, the dashboard masthead and the store front. */
@@ -224,6 +247,8 @@ function useHeaderTitle(wide: boolean) {
   return header;
 }
 
+type Tip = { label: string; detail?: string; Icon: LucideIcon; top: number; arrow: number };
+
 /** The navigation as a sidebar that collapses to its icons. Settings can move it to the header. */
 export function SideNav({ sections, brand }: { sections: SideSection[]; brand: ReactNode }) {
   const wide = useSyncExternalStore(subscribe, () => window.matchMedia(WIDE).matches, () => false);
@@ -231,8 +256,8 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
   const rail = useSyncExternalStore(subscribe, isCollapsed, () => false);
   const open = wide && preference;
   const [folded, setFolded] = useState<string[]>([]);
-  // The name of the icon under the pointer, while there is no room for it beside the icon.
-  const [tip, setTip] = useState<{ label: string; top: number } | null>(null);
+  // The callout for the item under the pointer or holding focus.
+  const [tip, setTip] = useState<Tip | null>(null);
 
   const header = useHeaderTitle(wide);
 
@@ -243,12 +268,14 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
   const label = rail ? "Expand sidebar" : "Collapse sidebar";
   const Toggle = rail ? PanelLeftOpen : PanelLeftClose;
   const hideTip = () => setTip(null);
-  const showTip = (text: string) => (event: { currentTarget: Element }) => {
-    if (!rail) return;
+  const showTip = (content: Omit<Tip, "top" | "arrow">) => (event: { currentTarget: Element }) => {
     const box = event.currentTarget.getBoundingClientRect();
-    setTip({ label: text, top: box.top + box.height / 2 });
+    const middle = box.top + box.height / 2;
+    // Kept on screen at either end of the list; the arrow still points at the item.
+    const top = Math.min(Math.max(middle, 48), window.innerHeight - 48);
+    setTip({ ...content, top, arrow: middle - top });
   };
-  const tipProps = (text: string) => ({ onPointerEnter: showTip(text), onPointerLeave: hideTip, onFocus: showTip(text), onBlur: hideTip });
+  const tipProps = (content: Omit<Tip, "top" | "arrow">) => ({ onPointerEnter: showTip(content), onPointerLeave: hideTip, onFocus: showTip(content), onBlur: hideTip });
 
   return (
     <>
@@ -269,8 +296,7 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                     }}
                     aria-label={label}
                     aria-expanded={!rail}
-                    title={rail ? undefined : label}
-                    {...tipProps(label)}
+                    title={label}
                   >
                     <Toggle size={17} aria-hidden />
                   </button>
@@ -307,7 +333,7 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                                   aria-current={link.active ? "page" : undefined}
                                   aria-label={rail ? link.label : undefined}
                                   className="side-nav-link"
-                                  {...tipProps(link.label)}
+                                  {...tipProps({ label: link.label, detail: link.description ?? DETAILS[segmentOf(link.href)], Icon })}
                                 >
                                   <span className="side-nav-icon"><Icon size={15} aria-hidden /></span>
                                   {rail ? null : <span className="side-nav-text">{link.label}</span>}
@@ -321,7 +347,15 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                   })}
                 </nav>
               </aside>
-              {rail && tip ? <span className="side-nav-tip" style={{ top: tip.top }} aria-hidden>{tip.label}</span> : null}
+              {tip ? (
+                <div key={tip.label} className="side-nav-tip" data-rail={rail || undefined} style={{ top: tip.top, "--arrow": `${tip.arrow}px` } as CSSProperties} aria-hidden>
+                  <span className="side-nav-icon"><tip.Icon size={15} /></span>
+                  <span>
+                    <span className="side-nav-tip-title">{tip.label}</span>
+                    {tip.detail ? <span className="side-nav-tip-text">{tip.detail}</span> : null}
+                  </span>
+                </div>
+              ) : null}
             </>,
             document.body
           )
