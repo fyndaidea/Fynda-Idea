@@ -18,6 +18,7 @@ function buildNav(v: SiteNavVisibility): NavLeaf[] {
   const entries: NavLeaf[] = [{ href: "/", label: "Home", match: (p) => p === "/" }];
 
   if (v.showIdeas) {
+    entries.push({ href: "/featured", label: "Featured", match: (p) => p === "/featured" });
     entries.push({
       href: "/ideas",
       label: "Ideas",
