@@ -1,7 +1,7 @@
 "use client";
 
-import { Check } from "lucide-react";
-import { useId } from "react";
+import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import { useId, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { BUCKET_NAME_MAX } from "@/lib/ideas/buckets";
 import { NewBucketForm } from "./IdeaBucketControl";
@@ -12,7 +12,9 @@ import "./idea-buckets.css";
 export function IdeaBucketFilter({ value, onChange }: { value: string; onChange: (bucket: string) => void }) {
   const { user } = useAuth();
   const group = useId();
-  const { snapshot, error, retry, create, rename, remove } = useIdeaBuckets(user?.id);
+  const { snapshot, error, retry, create, rename, remove, reorder } = useIdeaBuckets(user?.id);
+  const [reordering, setReordering] = useState(false);
+  const [moving, setMoving] = useState(false);
   if (!user) return null;
   const selected = snapshot?.buckets.find((bucket) => bucket.id === value);
   const option = (id: string, label: string, count: number) => (
@@ -23,15 +25,30 @@ export function IdeaBucketFilter({ value, onChange }: { value: string; onChange:
       {value === id ? <Check size={14} aria-hidden /> : null}
     </label>
   );
+  const shift = async (from: number, to: number) => {
+    if (!snapshot || moving) return;
+    const ids = snapshot.buckets.map((bucket) => bucket.id);
+    [ids[from], ids[to]] = [ids[to]!, ids[from]!];
+    setMoving(true);
+    await reorder(ids);
+    setMoving(false);
+  };
   return (
     <fieldset className="ideas-stage-filter">
       <legend>Bucket</legend>
       {!snapshot ? <p className="ideas-filter-help">{error ? <button type="button" onClick={retry}>{error} Try again</button> : "Loading your buckets…"}</p> : (
         <>
           {option("", "All ideas", snapshot.total)}
-          {snapshot.buckets.map((bucket) => option(bucket.id, bucket.name, bucket.count))}
+          {reordering ? snapshot.buckets.map((bucket, index) => (
+            <div key={bucket.id} className="idea-bucket-order">
+              <span>{bucket.name}</span>
+              <button type="button" aria-label={`Move ${bucket.name} up`} disabled={moving || index === 0} onClick={() => void shift(index, index - 1)}><ChevronUp size={14} aria-hidden /></button>
+              <button type="button" aria-label={`Move ${bucket.name} down`} disabled={moving || index === snapshot.buckets.length - 1} onClick={() => void shift(index, index + 1)}><ChevronDown size={14} aria-hidden /></button>
+            </div>
+          )) : snapshot.buckets.map((bucket) => option(bucket.id, bucket.name, bucket.count))}
           {snapshot.unbucketed > 0 || value === "none" ? option("none", "No bucket", snapshot.unbucketed) : null}
           <div className="idea-bucket-manage">
+            {snapshot.buckets.length > 1 ? <button type="button" className="idea-bucket-new" onClick={() => setReordering((on) => !on)}>{reordering ? "Done reordering" : "Reorder buckets"}</button> : null}
             <NewBucketForm onCreate={async (name) => Boolean(await create(name))} />
             {selected ? (
               <div>

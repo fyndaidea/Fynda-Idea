@@ -96,3 +96,17 @@ export async function moveIdeaToBucket(userId: string, ideaId: string, bucketId:
   await getDb().insertInto("idea_bucket_items").values({ user_id: userId, idea_id: ideaId, bucket_id: bucketId })
     .onConflict((conflict) => conflict.columns(["user_id", "idea_id"]).doUpdateSet({ bucket_id: bucketId, moved_at: new Date() })).execute();
 }
+
+/** Saves a new order. The list must be exactly this user's buckets, so a stale list changes nothing. */
+export async function reorderIdeaBuckets(userId: string, ids: string[]) {
+  await getDb().transaction().execute(async (trx) => {
+    const mine = await trx.selectFrom("idea_buckets").select("id").where("user_id", "=", userId).forUpdate().execute();
+    const owned = new Set(mine.map((bucket) => String(bucket.id)));
+    if (new Set(ids).size !== ids.length || ids.length !== owned.size || !ids.every((id) => owned.has(id))) {
+      throw new BucketError("Your buckets changed. Reload and try again.", 409);
+    }
+    for (const [index, id] of ids.entries()) {
+      await trx.updateTable("idea_buckets").set({ sort_order: index + 1 }).where("id", "=", id).where("user_id", "=", userId).execute();
+    }
+  });
+}

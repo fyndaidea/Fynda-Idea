@@ -114,6 +114,7 @@ export function useIdeaBuckets(userId: string | undefined, ideaId?: string) {
     error: state.error,
     retry: () => { if (userId) queueLoad(userId, ideaId); },
     move,
+    reorder: (ids: string[]) => attempt(async () => { await send("/api/buckets/order", "PUT", { ids }); return true; }),
     create: (name: string) => attempt(async () => (await send("/api/buckets", "POST", { name })).bucket as { id: string; name: string }),
     rename: (id: string, name: string) => attempt(async () => { await send(`/api/buckets/${id}`, "PATCH", { name }); return true; }),
     remove: (id: string) => attempt(async () => {

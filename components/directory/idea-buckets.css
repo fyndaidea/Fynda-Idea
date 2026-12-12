@@ -24,3 +24,8 @@
 .idea-bucket-compact { min-width:0; }
 .idea-bucket-select { height:34px; max-width:180px; padding:0 8px; border:1px solid var(--card-border); border-radius:9px; background:var(--card); color:var(--foreground); font-size:12px; cursor:pointer; }
 .idea-bucket-panel button:focus-visible,.idea-bucket-manage :focus-visible,.idea-bucket-select:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+.idea-bucket-order { display:flex; align-items:center; gap:4px; padding:2px 8px; font-size:13px; }
+.idea-bucket-order span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.idea-bucket-order button { display:grid; place-items:center; width:26px; height:26px; border-radius:7px; color:var(--muted); cursor:pointer; }
+.idea-bucket-order button:hover:not(:disabled) { color:var(--foreground); background:var(--card-muted); }
+.idea-bucket-order button:disabled { opacity:.3; cursor:default; }
