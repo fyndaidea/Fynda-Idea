@@ -10,6 +10,7 @@ import { HeaderPreferencesButton } from "@/components/HeaderPreferencesButton";
 import { SiteSearchTrigger } from "@/components/search/SiteSearch";
 import { cx } from "@/components/ui";
 import UserMenu from "./UserMenu";
+import { NavLayoutToggle, SideNav, type SideSection } from "@/components/nav/side-nav";
 
 type NavLeaf = { href: string; label: string; match: (path: string) => boolean };
 
@@ -69,35 +70,40 @@ export default function SiteHeader({ navVisibility }: { navVisibility: SiteNavVi
     return () => window.removeEventListener("keydown", onKey);
   }, [mobileOpen]);
 
+  const sections: SideSection[] = [{ links: navEntries.map((e) => ({ href: e.href, label: e.label, active: e.match(pathname) })) }];
   return (
     <header
       className="z-50 shrink-0 border-b border-[color:var(--card-border)] bg-[color:var(--background)]/92 backdrop-blur-md"
       data-site-header
     >
       <div className="relative mx-auto flex h-14 w-full max-w-[1280px] items-center gap-2 px-4 sm:gap-3">
-        <Link href="/" className="relative z-10 flex min-w-0 shrink-0 items-center">
-          <SiteLogo size={28} wordmark="ynda" className="gap-2 [&_span]:text-[13px] sm:gap-2.5 sm:[&_span]:text-sm" />
-        </Link>
+        {/* In the sidebar layout the logo and menus live in the sidebar. */}
+        <div className="contents" data-side-hide>
+          <Link href="/" className="relative z-10 flex min-w-0 shrink-0 items-center">
+            <SiteLogo size={28} wordmark="ynda" className="gap-2 [&_span]:text-[13px] sm:gap-2.5 sm:[&_span]:text-sm" />
+          </Link>
 
-        {navEntries.length > 0 ? (
-          <nav
-            className="absolute left-1/2 hidden -translate-x-1/2 md:flex"
-            aria-label="Primary"
-          >
-            <div className="flex items-center gap-0.5">
-              {navEntries.map((entry) => (
-                <Link key={entry.href} href={entry.href} className={navLinkClass(entry.match(pathname))}>
-                  {entry.label}
-                </Link>
-              ))}
-            </div>
-          </nav>
-        ) : null}
+          {navEntries.length > 0 ? (
+            <nav
+              className="absolute left-1/2 hidden -translate-x-1/2 md:flex"
+              aria-label="Primary"
+            >
+              <div className="flex items-center gap-0.5">
+                {navEntries.map((entry) => (
+                  <Link key={entry.href} href={entry.href} className={navLinkClass(entry.match(pathname))}>
+                    {entry.label}
+                  </Link>
+                ))}
+              </div>
+            </nav>
+          ) : null}
+        </div>
 
         <div className="flex-1" />
 
         <div className="relative z-10 flex shrink-0 items-center gap-1 sm:gap-2">
           <SiteSearchTrigger />
+          <NavLayoutToggle />
           <HeaderPreferencesButton />
           <Link
             href="/submit"
@@ -154,6 +160,14 @@ export default function SiteHeader({ navVisibility }: { navVisibility: SiteNavVi
           </div>
         </nav>
       ) : null}
+        <SideNav
+          sections={sections}
+          brand={
+            <Link href="/" className="flex items-center">
+              <SiteLogo size={28} wordmark="ynda" className="gap-2 [&_span]:text-[13px] sm:gap-2.5 sm:[&_span]:text-sm" />
+            </Link>
+          }
+        />
     </header>
   );
 }
