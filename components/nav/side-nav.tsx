@@ -108,6 +108,9 @@ html[data-side-nav] [data-side-hide] { display:none !important; }
 .side-nav-tab[data-open] { left:16rem; }
 .side-nav-tab svg { transition:transform .32s ${EASE}; }
 .side-nav-tab[data-open] svg { transform:rotate(180deg); }
+.side-nav-tip { position:absolute; top:50%; left:calc(100% + 10px); padding:6px 10px; border-radius:8px; background:var(--foreground, #111); color:var(--background, #fff); font-size:12px; font-weight:550; line-height:1.2; white-space:nowrap; pointer-events:none; opacity:0; visibility:hidden; transform:translate(-6px,-50%); transition:opacity .15s, transform .2s ${EASE}, visibility .15s; }
+.side-nav-tip::before { content:""; position:absolute; top:50%; right:100%; margin-top:-5px; border:5px solid transparent; border-right-color:var(--foreground, #111); }
+.side-nav-tab:hover .side-nav-tip, .side-nav-tab:focus-visible .side-nav-tip { opacity:1; visibility:visible; transform:translate(0,-50%); }
 .side-nav-tab:focus-visible, .side-nav :focus-visible { outline:2px solid var(--ring, var(--accent, currentColor)); outline-offset:-2px; }
 html[data-side-anim] body { transition:padding-left .32s ${EASE}; }
 html[data-side-anim] .side-nav { transition:transform .32s ${EASE}, visibility 0s .32s; }
@@ -115,7 +118,7 @@ html[data-side-anim] .side-nav[data-open] { transition:transform .32s ${EASE}; }
 html[data-side-anim] .side-nav-tab { transition:left .32s ${EASE}, width .15s, color .15s; }
 html[data-side-anim] .side-nav[data-open] .side-nav-section { animation:side-nav-in .4s ${EASE} both; animation-delay:calc(80ms + var(--order) * 55ms); }
 @keyframes side-nav-in { from { opacity:0; transform:translateX(-14px); } }
-@media (prefers-reduced-motion: reduce) { .side-nav, .side-nav *, .side-nav-tab, html[data-side-anim] body { transition:none !important; animation:none !important; } }
+@media (prefers-reduced-motion: reduce) { .side-nav, .side-nav *, .side-nav-tab, .side-nav-tip, html[data-side-anim] body { transition:none !important; animation:none !important; } }
 `;
 
 /** The navigation as a sidebar, pulled out with the tab on the left edge. */
@@ -174,8 +177,9 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                   })}
                 </nav>
               </aside>
-              <button type="button" className="side-nav-tab" data-open={open || undefined} onClick={() => setSideNav(!open)} aria-label={label} aria-expanded={open} title={label}>
+              <button type="button" className="side-nav-tab" data-open={open || undefined} onClick={() => setSideNav(!open)} aria-label={label} aria-expanded={open}>
                 <ChevronRight size={15} aria-hidden />
+                <span className="side-nav-tip" aria-hidden>{label}</span>
               </button>
             </>,
             document.body
