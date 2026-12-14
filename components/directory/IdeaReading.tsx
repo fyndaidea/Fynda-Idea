@@ -5,6 +5,8 @@ import { MarkdownBody } from "@/components/docs/markdown-body";
 import type { Idea } from "@/lib/db/ideas-db";
 import { splitIdeaSheets } from "./idea-sheets";
 import "./idea-reading.css";
+import { useViewMode } from "@/lib/view-mode/store";
+import { arrangeSheets } from "./mode-sheets";
 
 /**
  * Center column, laid out like the Fynda Tech tool page: a chip bar pinned to the top, then one
@@ -12,7 +14,8 @@ import "./idea-reading.css";
  */
 export function IdeaReading({ idea }: { idea: Idea }) {
   const scroller = useRef<HTMLDivElement>(null);
-  const sheets = useMemo(() => splitIdeaSheets(idea.body), [idea.body]);
+  const mode = useViewMode();
+  const sheets = useMemo(() => arrangeSheets(splitIdeaSheets(idea.body), mode), [idea.body, mode]);
   const [active, setActive] = useState("idea-overview");
   const items = [{ id: "idea-overview", title: "Overview" }, ...sheets];
 

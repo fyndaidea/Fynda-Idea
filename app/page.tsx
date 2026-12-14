@@ -5,6 +5,7 @@ import HomeTopIdeasStrip from "@/components/home/HomeTopIdeasStrip";
 import { countCategories } from "@/lib/db/categories-db";
 import { countCollections } from "@/lib/db/collections-db";
 import { getMarketingHomeData } from "@/lib/site-nav-visibility";
+import { ModeSections } from "@/components/nav/mode-sections";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -24,9 +25,14 @@ export default async function Home() {
         collectionCount={collectionCount}
         ideas={heroIdeas}
       />
-      <HomeCollectionsStrip />
-      <HomeCategoriesStrip />
-      <HomeTopIdeasStrip />
+      <ModeSections
+        surface="home"
+        blocks={{
+          "home-collections": <HomeCollectionsStrip />,
+          "home-categories": <HomeCategoriesStrip />,
+          "home-ideas": <HomeTopIdeasStrip />,
+        }}
+      />
     </main>
   );
 }

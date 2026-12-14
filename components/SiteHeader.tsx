@@ -11,6 +11,7 @@ import { SiteSearchTrigger } from "@/components/search/SiteSearch";
 import { cx } from "@/components/ui";
 import UserMenu from "./UserMenu";
 import { SideNav, type SideSection } from "@/components/nav/side-nav";
+import { ModeSwitcher } from "@/components/nav/mode-switcher";
 
 type NavLeaf = { href: string; label: string; match: (path: string) => boolean };
 
@@ -103,6 +104,7 @@ export default function SiteHeader({ navVisibility }: { navVisibility: SiteNavVi
         <div className="flex-1" />
 
         <div className="relative z-10 flex shrink-0 items-center gap-1 sm:gap-2">
+          <ModeSwitcher />
           <SiteSearchTrigger />
           <HeaderPreferencesButton />
           <Link
