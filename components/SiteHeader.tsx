@@ -1,5 +1,6 @@
 "use client";
 
+import { RefreshButton } from "@/components/RefreshButton";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -106,6 +107,7 @@ export default function SiteHeader({ navVisibility }: { navVisibility: SiteNavVi
         <div className="relative z-10 flex shrink-0 items-center gap-1 sm:gap-2">
           <ModeSwitcher />
           <SiteSearchTrigger />
+          <RefreshButton />
           <HeaderPreferencesButton />
           <Link
             href="/submit"
