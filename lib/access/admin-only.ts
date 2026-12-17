@@ -9,7 +9,7 @@ export function isAdminGatePublicPath(path: string, method = "GET"): boolean {
   return path.startsWith("/_next/static/") || path === "/_next/webpack-hmr" || [
     "/login", "/register", "/admin/login", "/forgot-password", "/reset-password",
     "/auth/callback",
-    "/launch-waitlist.js", "/favicon.ico", "/favicon-32.png", "/icon.svg", "/icon", "/apple-icon",
+    "/launch-waitlist.js", "/favicon.ico", "/favicon-32.png", "/icon.svg", "/icon", "/apple-icon", "/manifest.webmanifest",
   ].includes(path);
 }
 
