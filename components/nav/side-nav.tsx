@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import {
   ArrowDownRight, ArrowUpRight, BarChart3, BookOpen, Briefcase, Building2, CalendarDays, 
   Circle, CircleDollarSign, Cpu, Factory, FlaskConical, Globe, Hammer, Heart, Home, KeyRound, Landmark, Layers,
-  LayoutDashboard, LayoutGrid, Library, Lightbulb, Mail, Megaphone, MessagesSquare, Newspaper, Package, Palette, PanelLeft, PanelLeftClose, PanelLeftOpen, PanelTop, PieChart, Plug,
+  LayoutDashboard, LayoutGrid, Library, Lightbulb, Mail, Megaphone, MessagesSquare, Newspaper, Package, Palette, PanelLeft, PanelLeftClose, PanelTop, PieChart, Plug,
   Search, Share2, Shapes, ShoppingBag, Sparkles, Star, Swords, Target, Trash2, TrendingUp, Trophy, UserRound, Users, Wrench,
   type LucideIcon,
 } from "lucide-react";
@@ -161,9 +161,10 @@ const CSS = `
 .side-nav-section-button[aria-expanded="true"] { background:${PANEL}; color:var(--accent, inherit); box-shadow:0 1px 4px rgba(0,0,0,.08); }
 .side-nav-panel { display:flex; width:${PANEL_WIDTH}; min-width:0; flex-shrink:0; flex-direction:column; border-left:1px solid ${LINE}; }
 .side-nav:not([data-panel]) .side-nav-panel { display:none; }
-.side-nav-brand { display:flex; min-height:56px; flex-shrink:0; align-items:center; justify-content:space-between; gap:8px; padding:0 10px 0 16px; border-bottom:1px solid ${LINE}; }
-.side-nav-brand > div { min-width:0; overflow:hidden; }
-.side-nav-title-small { margin:0; padding:14px 18px 4px; font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:${MUTED}; }
+.side-nav-mark { display:flex; min-height:44px; flex-shrink:0; align-items:center; justify-content:center; margin-bottom:6px; }
+.side-nav-mark span:not(:has(svg, img)) { display:none; }
+.side-nav-brand { display:flex; min-height:56px; flex-shrink:0; align-items:center; justify-content:space-between; gap:8px; padding:0 10px 0 18px; border-bottom:1px solid ${LINE}; }
+.side-nav-title-small { min-width:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:${MUTED}; }
 .side-nav-toggle { display:grid; width:32px; height:32px; flex-shrink:0; place-items:center; padding:0; border:0; border-radius:8px; background:transparent; color:${MUTED}; cursor:pointer; }
 .side-nav-toggle:hover { background:${HOVER}; color:var(--foreground, inherit); }
 .side-nav-scroll { min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; padding:6px 10px 24px; scrollbar-width:thin; scrollbar-color:${LINE} transparent; }
@@ -312,19 +313,8 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
             <>
               <aside className="side-nav" data-open data-panel={collapsed ? undefined : true}>
                 <div className="side-nav-rail">
-                  <button
-                    type="button"
-                    className="side-nav-toggle"
-                    onClick={() => {
-                      hideTip();
-                      setCollapsed(!collapsed);
-                    }}
-                    aria-label={collapsed ? "Open menu panel" : "Close menu panel"}
-                    aria-expanded={!collapsed}
-                    title={collapsed ? "Open menu panel" : "Close menu panel"}
-                  >
-                    {collapsed ? <PanelLeftOpen size={17} aria-hidden /> : <PanelLeftClose size={17} aria-hidden />}
-                  </button>
+                  {/* The logo's mark alone: the rail has no room for the name. */}
+                  <div className="side-nav-mark">{brand}</div>
                   {groups.map((section, index) => {
                     const name = section.label ?? "Menu";
                     const Icon = SECTION_ICONS[name] ?? iconFor(section.links[0]!.href);
@@ -352,9 +342,20 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                 </div>
                 <div className="side-nav-panel">
                   <div className="side-nav-brand">
-                    <div>{brand}</div>
+                    <p className="side-nav-title-small">{groups[shown]?.label ?? "Menu"}</p>
+                    <button
+                      type="button"
+                      className="side-nav-toggle"
+                      onClick={() => {
+                        hideTip();
+                        setCollapsed(true);
+                      }}
+                      aria-label="Close menu panel"
+                      title="Close menu panel"
+                    >
+                      <PanelLeftClose size={17} aria-hidden />
+                    </button>
                   </div>
-                  {groups[shown]?.label ? <p className="side-nav-title-small">{groups[shown]!.label}</p> : null}
                   <nav className="side-nav-scroll" aria-label="Sidebar" onScroll={hideTip}>
                     {/* Every section stays in the page so its links can name the page in the header. */}
                     {groups.map((section, index) => (
