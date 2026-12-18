@@ -247,6 +247,19 @@ function useHeaderTitle(wide: boolean) {
   return header;
 }
 
+/** A callout follows focus only while someone is tabbing, not when a closing dialog hands focus back. */
+let tabbing = false;
+function watchTabbing() {
+  const key = (event: KeyboardEvent) => (tabbing = event.key === "Tab");
+  const pointer = () => (tabbing = false);
+  document.addEventListener("keydown", key, true);
+  document.addEventListener("pointerdown", pointer, true);
+  return () => {
+    document.removeEventListener("keydown", key, true);
+    document.removeEventListener("pointerdown", pointer, true);
+  };
+}
+
 type Tip = { label: string; detail?: string; Icon: LucideIcon; top: number; arrow: number };
 
 /** The navigation as a sidebar that collapses to its icons. Settings can move it to the header. */
@@ -262,6 +275,7 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
   const header = useHeaderTitle(wide);
 
   useEffect(watchAccount, []);
+  useEffect(watchTabbing, []);
   useEffect(() => mark(HEADER, !preference), [preference]);
   useEffect(() => mark(RAIL, rail), [rail]);
 
@@ -275,7 +289,9 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
     const top = Math.min(Math.max(middle, 48), window.innerHeight - 48);
     setTip({ ...content, top, arrow: middle - top });
   };
-  const tipProps = (content: Omit<Tip, "top" | "arrow">) => ({ onPointerEnter: showTip(content), onPointerLeave: hideTip, onFocus: showTip(content), onBlur: hideTip });
+  const tipProps = (content: Omit<Tip, "top" | "arrow">) => ({ onPointerEnter: showTip(content), onPointerLeave: hideTip, onFocus: (event: { currentTarget: Element }) => {
+      if (tabbing) showTip(content)(event);
+    }, onBlur: hideTip });
 
   return (
     <>
