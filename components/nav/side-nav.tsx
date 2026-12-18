@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
-  ArrowDownRight, ArrowUpRight, BarChart3, BookOpen, Briefcase, Building2, CalendarDays, ChevronDown,
+  ArrowDownRight, ArrowUpRight, BarChart3, BookOpen, Briefcase, Building2, CalendarDays, 
   Circle, CircleDollarSign, Cpu, Factory, FlaskConical, Globe, Hammer, Heart, Home, KeyRound, Landmark, Layers,
   LayoutDashboard, LayoutGrid, Library, Lightbulb, Mail, Megaphone, MessagesSquare, Newspaper, Package, Palette, PanelLeft, PanelLeftClose, PanelLeftOpen, PanelTop, PieChart, Plug,
   Search, Share2, Shapes, ShoppingBag, Sparkles, Star, Swords, Target, Trash2, TrendingUp, Trophy, UserRound, Users, Wrench,
@@ -55,7 +55,7 @@ type Layout = "sidebar" | "header";
 
 // Nothing is kept in the browser: the lasting choice is on the account, set from Settings.
 let saved: Layout | null = null;
-let savedCollapsed = false;
+let savedCollapsed = true;
 /** What the collapse button was last clicked to, which outranks an account that has not caught up. */
 let collapsedNow: boolean | null = null;
 let watching = false;
@@ -67,10 +67,10 @@ type Choice = { layout: Layout; collapsed: boolean };
 
 const choiceOf = (user: User): Choice => ({
   layout: user?.user_metadata?.nav_layout === "header" ? "header" : "sidebar",
-  collapsed: user?.user_metadata?.nav_collapsed === true,
+  collapsed: user?.user_metadata?.nav_panel_open !== true,
 });
 
-/** Reads the signed-in account's choice; visitors get the open sidebar. */
+/** Reads the signed-in account's choice; visitors get the rail with the panel closed. */
 function watchAccount() {
   if (watching) return;
   watching = true;
@@ -88,7 +88,7 @@ function watchAccount() {
     });
     void supabase.auth.getUser().then(({ data }) => apply(choiceOf(data.user))).catch(() => {});
   } catch {
-    // Accounts are not set up here: the open sidebar stays the default.
+    // Accounts are not set up here: the closed panel stays the default.
   }
 }
 
@@ -104,18 +104,19 @@ function subscribe(listener: () => void) {
 
 const wantsSidebar = () => saved !== "header";
 const isCollapsed = () => collapsedNow ?? savedCollapsed;
+const closedByDefault = () => true;
 
 // Only a change the person makes animates, not a page load.
 const animate = () => document.documentElement.setAttribute("data-side-anim", "");
 
-function toggleCollapsed() {
+function setCollapsed(collapsed: boolean) {
+  if (collapsed === isCollapsed()) return;
   animate();
-  const collapsed = !isCollapsed();
   collapsedNow = collapsed;
   notify();
   // Kept on the account when signed in; a visitor's choice lasts for the visit.
   try {
-    void createClient().auth.updateUser({ data: { nav_collapsed: collapsed } }).catch(() => {});
+    void createClient().auth.updateUser({ data: { nav_panel_open: !collapsed } }).catch(() => {});
   } catch {
     // Accounts are not set up here.
   }
@@ -129,8 +130,10 @@ const PANEL = "var(--card, var(--background, #fff))";
 
 /** Markers in <head>. Elements, not attributes, so hydration is unaffected. */
 const HEADER = "fynda-side-header";
-const RAIL = "fynda-side-rail";
-const RAIL_WIDTH = "4.25rem";
+const PANEL_OPEN = "fynda-side-panel";
+const RAIL_WIDTH = "4.75rem";
+const PANEL_WIDTH = "14rem";
+const OPEN_WIDTH = `calc(${RAIL_WIDTH} + ${PANEL_WIDTH})`;
 
 function mark(id: string, on: boolean) {
   const marker = document.getElementById(id);
@@ -140,31 +143,30 @@ function mark(id: string, on: boolean) {
 
 const CSS = `
 @media ${WIDE} {
-  html:not(:has(#${HEADER})) body { padding-left:16rem; }
-  html:has(#${RAIL}):not(:has(#${HEADER})) body { padding-left:${RAIL_WIDTH}; }
+  html:not(:has(#${HEADER})) body { padding-left:${RAIL_WIDTH}; }
+  html:has(#${PANEL_OPEN}):not(:has(#${HEADER})) body { padding-left:${OPEN_WIDTH}; }
   html:not(:has(#${HEADER})) :is([data-side-hide], [data-side-title]) { display:none !important; }
   html:not(:has(#${HEADER})) [data-side-flat] { border-bottom:0 !important; padding-bottom:0 !important; }
 }
 .side-nav-title { order:-1; min-width:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:18px; font-weight:700; letter-spacing:-.02em; }
-.side-nav { position:fixed; top:0; bottom:0; left:0; z-index:54; display:flex; width:16rem; flex-direction:column; border-right:1px solid ${LINE}; background:${PANEL}; color:var(--foreground, inherit); transform:translateX(-100%); visibility:hidden; }
+.side-nav { position:fixed; top:0; bottom:0; left:0; z-index:54; display:flex; width:${RAIL_WIDTH}; overflow:hidden; border-right:1px solid ${LINE}; background:${PANEL}; color:var(--foreground, inherit); transform:translateX(-100%); visibility:hidden; }
 .side-nav[data-open] { transform:none; visibility:visible; box-shadow:6px 0 24px -18px rgba(0,0,0,.25); }
-.side-nav-brand { display:flex; min-height:56px; flex-shrink:0; align-items:center; justify-content:space-between; gap:8px; padding:0 12px 0 18px; border-bottom:1px solid ${LINE}; }
+.side-nav[data-panel] { width:${OPEN_WIDTH}; }
+.side-nav-rail { display:flex; width:${RAIL_WIDTH}; flex-shrink:0; flex-direction:column; align-items:center; gap:4px; overflow-y:auto; scrollbar-width:none; padding:12px 0; background:${HOVER}; }
+.side-nav:not([data-panel]) .side-nav-rail { width:calc(${RAIL_WIDTH} - 1px); }
+.side-nav-section-button { display:flex; width:4rem; flex-shrink:0; flex-direction:column; align-items:center; gap:4px; padding:8px 0; border:0; border-radius:12px; background:transparent; color:${MUTED}; font-size:10px; font-weight:600; line-height:1.2; cursor:pointer; }
+.side-nav-section-button span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.side-nav-section-button:hover { color:var(--foreground, inherit); background:${PANEL}; }
+.side-nav-section-button[data-current] { color:var(--accent, inherit); }
+.side-nav-section-button[aria-expanded="true"] { background:${PANEL}; color:var(--accent, inherit); box-shadow:0 1px 4px rgba(0,0,0,.08); }
+.side-nav-panel { display:flex; width:${PANEL_WIDTH}; min-width:0; flex-shrink:0; flex-direction:column; border-left:1px solid ${LINE}; }
+.side-nav:not([data-panel]) .side-nav-panel { display:none; }
+.side-nav-brand { display:flex; min-height:56px; flex-shrink:0; align-items:center; justify-content:space-between; gap:8px; padding:0 10px 0 16px; border-bottom:1px solid ${LINE}; }
 .side-nav-brand > div { min-width:0; overflow:hidden; }
+.side-nav-title-small { margin:0; padding:14px 18px 4px; font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:${MUTED}; }
 .side-nav-toggle { display:grid; width:32px; height:32px; flex-shrink:0; place-items:center; padding:0; border:0; border-radius:8px; background:transparent; color:${MUTED}; cursor:pointer; }
 .side-nav-toggle:hover { background:${HOVER}; color:var(--foreground, inherit); }
-.side-nav[data-rail] { width:${RAIL_WIDTH}; }
-.side-nav[data-rail] .side-nav-brand { justify-content:center; padding:0; }
-.side-nav[data-rail] .side-nav-scroll { padding:6px 8px 24px; scrollbar-width:none; }
-.side-nav[data-rail] .side-nav-section + .side-nav-section { margin-top:6px; padding-top:6px; border-top:1px solid ${LINE}; }
-.side-nav[data-rail] .side-nav-link { justify-content:center; padding:5px 0; }
 .side-nav-scroll { min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; padding:6px 10px 24px; scrollbar-width:thin; scrollbar-color:${LINE} transparent; }
-.side-nav-heading { display:flex; width:100%; align-items:center; justify-content:space-between; margin-top:10px; padding:6px 10px; border:0; background:transparent; font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:${MUTED}; cursor:pointer; }
-.side-nav-heading:hover { color:var(--foreground, inherit); }
-.side-nav-heading svg { transition:transform .25s ${EASE}; }
-.side-nav-heading[aria-expanded="false"] svg { transform:rotate(-90deg); }
-.side-nav-fold { display:grid; grid-template-rows:1fr; visibility:visible; transition:grid-template-rows .25s ${EASE}, visibility .25s; }
-.side-nav-fold[data-closed] { grid-template-rows:0fr; visibility:hidden; }
-.side-nav-fold > div { min-height:0; overflow:hidden; }
 .side-nav-link { position:relative; display:flex; align-items:center; gap:10px; margin:1px 0; padding:5px 8px; border-radius:10px; font-size:13.5px; font-weight:500; text-decoration:none; color:inherit; transition:background .15s, color .15s; }
 .side-nav-icon { display:grid; width:28px; height:28px; flex-shrink:0; place-items:center; border-radius:8px; color:${MUTED}; background:${HOVER}; transition:transform .2s ${EASE}, color .15s, background .15s; }
 .side-nav-text { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -172,8 +174,9 @@ const CSS = `
 .side-nav-link:hover .side-nav-icon { color:var(--foreground, inherit); transform:scale(1.08); }
 .side-nav-link[aria-current="page"] { background:var(--accent-muted, ${HOVER}); color:var(--accent, inherit); font-weight:650; }
 .side-nav-link[aria-current="page"] .side-nav-icon { background:var(--accent, #555); color:#fff; }
-.side-nav-tip { position:fixed; left:calc(16rem + 8px); z-index:56; display:flex; width:15rem; gap:10px; padding:12px; transform:translateY(-50%); border:1px solid ${LINE}; border-radius:12px; background:${PANEL}; color:var(--foreground, #111); box-shadow:0 10px 30px -12px rgba(0,0,0,.28); text-align:left; pointer-events:none; animation:side-nav-tip-in .16s ${EASE} .12s both; }
+.side-nav-tip { position:fixed; left:calc(${OPEN_WIDTH} + 8px); z-index:56; display:flex; width:15rem; gap:10px; padding:12px; transform:translateY(-50%); border:1px solid ${LINE}; border-radius:12px; background:${PANEL}; color:var(--foreground, #111); box-shadow:0 10px 30px -12px rgba(0,0,0,.28); text-align:left; pointer-events:none; animation:side-nav-tip-in .16s ${EASE} .12s both; }
 .side-nav-tip[data-rail] { left:calc(${RAIL_WIDTH} + 8px); }
+.side-nav-tip[data-rail] .side-nav-tip-text { max-width:11rem; }
 .side-nav-tip::before { content:""; position:absolute; top:calc(50% + var(--arrow, 0px)); left:-6px; width:10px; height:10px; margin-top:-5px; transform:rotate(45deg); border-bottom:1px solid ${LINE}; border-left:1px solid ${LINE}; background:${PANEL}; }
 .side-nav-tip .side-nav-icon { color:var(--accent, inherit); background:var(--accent-muted, ${HOVER}); }
 .side-nav-tip-title { display:block; font-size:13px; font-weight:650; line-height:1.3; }
@@ -183,7 +186,7 @@ const CSS = `
 html[data-side-anim] body { transition:padding-left .32s ${EASE}; }
 html[data-side-anim] .side-nav { transition:transform .32s ${EASE}, width .32s ${EASE}, visibility 0s .32s; }
 html[data-side-anim] .side-nav[data-open] { transition:transform .32s ${EASE}, width .32s ${EASE}; }
-html[data-side-anim] .side-nav[data-open] .side-nav-section { animation:side-nav-in .4s ${EASE} both; animation-delay:calc(80ms + var(--order) * 55ms); }
+html[data-side-anim] .side-nav[data-panel] .side-nav-section { animation:side-nav-in .3s ${EASE} both; }
 @keyframes side-nav-in { from { opacity:0; transform:translateX(-14px); } }
 @media (prefers-reduced-motion: reduce) { .side-nav, .side-nav *, .side-nav-tip, html[data-side-anim] body { transition:none !important; animation:none !important; } }
 `;
@@ -260,15 +263,24 @@ function watchTabbing() {
   };
 }
 
-type Tip = { label: string; detail?: string; Icon: LucideIcon; top: number; arrow: number };
+type Tip = { label: string; detail?: string; Icon: LucideIcon; top: number; arrow: number; rail?: boolean };
 
-/** The navigation as a sidebar that collapses to its icons. Settings can move it to the header. */
+/** Rail icons for the usual section names; any other section borrows its first link's icon. */
+const SECTION_ICONS: Record<string, LucideIcon> = { Products: Package, Ecosystem: Building2, Browse: Shapes, Learn: BookOpen, More: ShoppingBag };
+
+/** The navigation as a rail of sections whose panel opens on request. Settings can move it to the header. */
 export function SideNav({ sections, brand }: { sections: SideSection[]; brand: ReactNode }) {
   const wide = useSyncExternalStore(subscribe, () => window.matchMedia(WIDE).matches, () => false);
   const preference = useSyncExternalStore(subscribe, wantsSidebar, () => true);
-  const rail = useSyncExternalStore(subscribe, isCollapsed, () => false);
+  const collapsed = useSyncExternalStore(subscribe, isCollapsed, closedByDefault);
   const open = wide && preference;
-  const [folded, setFolded] = useState<string[]>([]);
+  // The section picked on the rail; until then the panel shows the one holding the current page.
+  const pathname = usePathname();
+  const [pick, setPick] = useState<{ path: string; index: number } | null>(null);
+  const groups = sections.filter((section) => section.links.length);
+  const current = groups.findIndex((section) => section.links.some((link) => link.active));
+  // A pick is for the page it was made on, so the panel follows the next page.
+  const shown = pick?.path === pathname && pick.index < groups.length ? pick.index : Math.max(0, current);
   // The callout for the item under the pointer or holding focus.
   const [tip, setTip] = useState<Tip | null>(null);
 
@@ -277,10 +289,8 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
   useEffect(watchAccount, []);
   useEffect(watchTabbing, []);
   useEffect(() => mark(HEADER, !preference), [preference]);
-  useEffect(() => mark(RAIL, rail), [rail]);
+  useEffect(() => mark(PANEL_OPEN, !collapsed), [collapsed]);
 
-  const label = rail ? "Expand sidebar" : "Collapse sidebar";
-  const Toggle = rail ? PanelLeftOpen : PanelLeftClose;
   const hideTip = () => setTip(null);
   const showTip = (content: Omit<Tip, "top" | "arrow">) => (event: { currentTarget: Element }) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -300,71 +310,81 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
       {wide && preference
         ? createPortal(
             <>
-              <aside className="side-nav" data-open data-rail={rail || undefined}>
-                <div className="side-nav-brand">
-                  {rail ? null : <div>{brand}</div>}
+              <aside className="side-nav" data-open data-panel={collapsed ? undefined : true}>
+                <div className="side-nav-rail">
                   <button
                     type="button"
                     className="side-nav-toggle"
                     onClick={() => {
                       hideTip();
-                      toggleCollapsed();
+                      setCollapsed(!collapsed);
                     }}
-                    aria-label={label}
-                    aria-expanded={!rail}
-                    title={label}
+                    aria-label={collapsed ? "Open menu panel" : "Close menu panel"}
+                    aria-expanded={!collapsed}
+                    title={collapsed ? "Open menu panel" : "Close menu panel"}
                   >
-                    <Toggle size={17} aria-hidden />
+                    {collapsed ? <PanelLeftOpen size={17} aria-hidden /> : <PanelLeftClose size={17} aria-hidden />}
                   </button>
-                </div>
-                <nav className="side-nav-scroll" aria-label="Sidebar" onScroll={hideTip}>
-                  {sections.filter((section) => section.links.length).map((section, index) => {
-                    // Collapsed, every icon shows: there is no heading left to unfold a group with.
-                    const closed = !rail && Boolean(section.label && folded.includes(section.label));
+                  {groups.map((section, index) => {
+                    const name = section.label ?? "Menu";
+                    const Icon = SECTION_ICONS[name] ?? iconFor(section.links[0]!.href);
+                    const openHere = !collapsed && index === shown;
                     return (
-                      <div key={section.label ?? index} className="side-nav-section" style={{ "--order": index } as CSSProperties}>
-                        {section.label && !rail ? (
-                          <button
-                            type="button"
-                            className="side-nav-heading"
-                            aria-expanded={!closed}
-                            onClick={() => setFolded((all) => (closed ? all.filter((l) => l !== section.label) : [...all, section.label!]))}
-                          >
-                            {section.label}
-                            <ChevronDown size={13} aria-hidden />
-                          </button>
-                        ) : null}
-                        <div className="side-nav-fold" data-closed={closed || undefined}>
-                          <div>
-                            {section.links.map((link) => {
-                              const Icon = iconFor(link.href);
-                              return (
-                                <Link
-                                  key={`${link.href} ${link.label}`}
-                                  href={link.href}
-                                  onClick={(event) => {
-                                    hideTip();
-                                    link.onClick?.(event);
-                                  }}
-                                  aria-current={link.active ? "page" : undefined}
-                                  aria-label={rail ? link.label : undefined}
-                                  className="side-nav-link"
-                                  {...tipProps({ label: link.label, detail: link.description ?? DETAILS[segmentOf(link.href)], Icon })}
-                                >
-                                  <span className="side-nav-icon"><Icon size={15} aria-hidden /></span>
-                                  {rail ? null : <span className="side-nav-text">{link.label}</span>}
-                                </Link>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
+                      <button
+                        key={section.label ?? index}
+                        type="button"
+                        className="side-nav-section-button"
+                        aria-expanded={openHere}
+                        data-current={index === current || undefined}
+                        onClick={() => {
+                          hideTip();
+                          setPick({ path: pathname, index });
+                          // A second click on the open section closes the panel.
+                          setCollapsed(openHere);
+                        }}
+                        {...(openHere ? {} : tipProps({ label: name, detail: section.links.map((link) => link.label).join(", "), Icon, rail: true }))}
+                      >
+                        <Icon size={17} aria-hidden />
+                        <span>{name}</span>
+                      </button>
                     );
                   })}
-                </nav>
+                </div>
+                <div className="side-nav-panel">
+                  <div className="side-nav-brand">
+                    <div>{brand}</div>
+                  </div>
+                  {groups[shown]?.label ? <p className="side-nav-title-small">{groups[shown]!.label}</p> : null}
+                  <nav className="side-nav-scroll" aria-label="Sidebar" onScroll={hideTip}>
+                    {/* Every section stays in the page so its links can name the page in the header. */}
+                    {groups.map((section, index) => (
+                      <div key={section.label ?? index} className="side-nav-section" hidden={index !== shown}>
+                        {section.links.map((link) => {
+                          const Icon = iconFor(link.href);
+                          return (
+                            <Link
+                              key={`${link.href} ${link.label}`}
+                              href={link.href}
+                              onClick={(event) => {
+                                hideTip();
+                                link.onClick?.(event);
+                              }}
+                              aria-current={link.active ? "page" : undefined}
+                              className="side-nav-link"
+                              {...tipProps({ label: link.label, detail: link.description ?? DETAILS[segmentOf(link.href)], Icon })}
+                            >
+                              <span className="side-nav-icon"><Icon size={15} aria-hidden /></span>
+                              <span className="side-nav-text">{link.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </nav>
+                </div>
               </aside>
               {tip ? (
-                <div key={tip.label} className="side-nav-tip" data-rail={rail || undefined} style={{ top: tip.top, "--arrow": `${tip.arrow}px` } as CSSProperties} aria-hidden>
+                <div key={tip.label} className="side-nav-tip" data-rail={tip.rail || undefined} style={{ top: tip.top, "--arrow": `${tip.arrow}px` } as CSSProperties} aria-hidden>
                   <span className="side-nav-icon"><tip.Icon size={15} /></span>
                   <span>
                     <span className="side-nav-tip-title">{tip.label}</span>
