@@ -1,6 +1,5 @@
 "use client";
 
-import { Search, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useFavoritesContext } from "@/components/favorites/FavoritesProvider";
 import { IdeaCard, IdeaCardSkeleton } from "@/components/directory/IdeaCard";
@@ -75,7 +74,6 @@ export function IdeasHubBrowser({
   const gridRef = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [covered, setCovered] = useState(false);
   const positions = useRef(new Map<string, { x: number; y: number }>());
@@ -205,28 +203,6 @@ export function IdeasHubBrowser({
   const showSkeleton = navigationPending && !error;
   const noResults = !busy && !error && ideas.length === 0 && view !== "split";
 
-  const searchBox = (className: string) => (
-    <div className={`relative ${className}`}>
-      <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[color:var(--muted)]">
-        <Search className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-      </span>
-      <input
-        ref={searchRef}
-        value={query}
-        aria-label="Search ideas"
-        onChange={(e) => change({ q: e.target.value })}
-        placeholder="Search ideas…"
-        className="h-11 w-full rounded-xl border border-[color:var(--card-border)] bg-[color:var(--card)] pl-10 pr-10 text-sm text-[color:var(--foreground)] outline-none ring-[color:var(--ring)] placeholder:text-[color:var(--muted)] focus:ring-2"
-      />
-      {query ? <button type="button" className="ideas-clear-search" aria-label="Clear search" title="Clear search"
-        onClick={() => { change({ q: "" }); searchRef.current?.focus(); }}><X size={15} aria-hidden /></button> : null}
-    </div>
-  );
-
-  const toolbar = (compact = false) => (
-    <IdeasToolbar compact={compact} options={options} total={total} signedIn={Boolean(userId)} fullscreen={fullscreen || covered} onToggleFullscreen={toggleFullscreen} onChange={change} />
-  );
-
   const pager = (className = "ideas-pager") => totalPages > 1 ? (
     <div className={className}>
       <p>
@@ -242,16 +218,13 @@ export function IdeasHubBrowser({
   return (
     <>
     <div ref={workspaceRef} className={`ideas-workspace${view === "split" ? " ideas-workspace--split" : ""}${covered ? " ideas-workspace--cover" : ""}`}>
-      {view === "split" ? null : (
-        <div className="ideas-workspace-toolbar mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          {searchBox("w-full sm:max-w-sm")}
-          {toolbar()}
-        </div>
-      )}
+      <div className="ideas-workspace-toolbar mb-3">
+        <IdeasToolbar options={options} total={total} signedIn={Boolean(userId)} fullscreen={fullscreen || covered} onToggleFullscreen={toggleFullscreen} onChange={change} />
+      </div>
 
       <div ref={resultsRef} className={`ideas-results-viewport ideas-results-viewport--${view}`}>
       {!noResults ? <div ref={gridRef} aria-busy={busy} aria-label={view === "split" ? undefined : "Ideas"} className={view === "split" || view === "table" ? "ideas-results-fill relative" : view === "list" ? "relative ideas-results--list" : "relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
-        {view === "split" ? <IdeasSplitView ideas={visibleIdeas} selectedSlug={idea} loading={showSkeleton} canEdit={canEdit} categories={categories} onIdeaChange={replaceIdea} onSelect={(slug) => change({ idea: slug })} listHeader={<>{searchBox("w-full")}{toolbar(true)}</>} listFooter={pager("ideas-pager ideas-pager--panel")} /> : view === "table" ? <IdeasTable ideas={visibleIdeas} loading={showSkeleton} canEdit={canEdit} categories={categories} onIdeaChange={replaceIdea} /> : showSkeleton
+        {view === "split" ? <IdeasSplitView ideas={visibleIdeas} selectedSlug={idea} loading={showSkeleton} canEdit={canEdit} categories={categories} onIdeaChange={replaceIdea} onSelect={(slug) => change({ idea: slug })} listFooter={pager("ideas-pager ideas-pager--panel")} /> : view === "table" ? <IdeasTable ideas={visibleIdeas} loading={showSkeleton} canEdit={canEdit} categories={categories} onIdeaChange={replaceIdea} /> : showSkeleton
           ? Array.from({ length: 6 }).map((_, i) => <IdeaCardSkeleton key={`sk-${i}`} />)
           : visibleIdeas.map((item) => <div key={item.id} data-idea-id={item.id}><IdeaCard idea={item} view={view} canEdit={canEdit} categoryOptions={categories} onIdeaChange={replaceIdea} /></div>)}
       </div> : null}

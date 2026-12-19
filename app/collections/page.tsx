@@ -1,3 +1,4 @@
+import { ListTools } from "@/components/ui/list-tools";
 import { listCollectionSummaries } from "@/lib/db/collections-db";
 import { CollectionCard } from "@/components/content/CollectionCard";
 import { pageDescClass, pageTitleClass } from "@/lib/ui-classes";
@@ -23,17 +24,16 @@ export default async function CollectionsPage() {
               Curated lists of ideas — editorial picks and themed roundups.
             </p>
           </div>
-          <p className="text-sm text-[color:var(--muted)]">
-            Showing {collections.length} {collections.length === 1 ? "collection" : "collections"}
-          </p>
         </div>
 
         {collections.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {collections.map((collection) => (
-              <CollectionCard key={collection.id} collection={collection} />
-            ))}
-          </div>
+          <ListTools placeholder="Search collections…" noun={["collection", "collections"]}>
+            <div data-list className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {collections.map((collection) => (
+                <CollectionCard key={collection.id} collection={collection} />
+              ))}
+            </div>
+          </ListTools>
         ) : (
           <p className="rounded-xl border border-[color:var(--card-border)] bg-[color:var(--card)] px-5 py-8 text-center text-sm text-[color:var(--muted)]">
             No collections published yet.

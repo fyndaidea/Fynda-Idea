@@ -1,3 +1,4 @@
+import { ListTools } from "@/components/ui/list-tools";
 import { listCategorySummaries } from "@/lib/db/categories-db";
 import { CategoryCard } from "@/components/content/CategoryCard";
 import { pageDescClass, pageTitleClass } from "@/lib/ui-classes";
@@ -23,17 +24,16 @@ export default async function CategoriesPage() {
               Explore ideas by theme — from products and marketplaces to AI and ops.
             </p>
           </div>
-          <p className="text-sm text-[color:var(--muted)]">
-            Showing {categories.length} {categories.length === 1 ? "category" : "categories"}
-          </p>
         </div>
 
         {categories.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((category) => (
-              <CategoryCard key={category.id} category={category} />
-            ))}
-          </div>
+          <ListTools placeholder="Search categories…" noun={["category", "categories"]}>
+            <div data-list className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {categories.map((category) => (
+                <CategoryCard key={category.id} category={category} />
+              ))}
+            </div>
+          </ListTools>
         ) : (
           <p className="rounded-xl border border-[color:var(--card-border)] bg-[color:var(--card)] px-5 py-8 text-center text-sm text-[color:var(--muted)]">
             No categories published yet.

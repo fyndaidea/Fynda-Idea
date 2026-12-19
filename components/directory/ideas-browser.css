@@ -195,3 +195,4 @@
 .ideas-workspace--split .ideas-aside-facts { border-radius:2px; background:var(--card); }
 .ideas-workspace--split .ideas-aside-facts > div { padding:10px 14px; font-size:13px; }
 .ideas-workspace--split .ideas-split-detail-bar { padding:8px 16px; }
+.ideas-workspace--split .ideas-workspace-toolbar { padding:12px 16px 0; margin-bottom:0; }

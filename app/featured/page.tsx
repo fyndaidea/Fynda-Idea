@@ -1,3 +1,4 @@
+import { ListTools } from "@/components/ui/list-tools";
 import type { Metadata } from "next";
 import { CollectionIdeaRow } from "@/components/content/CollectionIdeaRow";
 import { listIdeas } from "@/lib/db/ideas-db";
@@ -17,15 +18,17 @@ export default async function FeaturedPage() {
           <h1 className={pageTitleClass}>Featured</h1>
           <p className={`${pageDescClass} max-w-2xl text-[15px] leading-6`}>Ideas hand-picked by the Fynda team.</p>
         </div>
-        {ideas.length ? (
-          <div className="space-y-3">
-            {ideas.map((idea) => (
-              <CollectionIdeaRow key={idea.slug} idea={idea} />
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-[color:var(--muted)]">No featured ideas yet.</p>
-        )}
+        <ListTools placeholder="Search ideas…" noun={["idea", "ideas"]}>
+          {ideas.length ? (
+            <div data-list className="grid gap-3">
+              {ideas.map((idea) => (
+                <CollectionIdeaRow key={idea.slug} idea={idea} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-[color:var(--muted)]">No featured ideas yet.</p>
+          )}
+        </ListTools>
       </div>
     </main>
   );

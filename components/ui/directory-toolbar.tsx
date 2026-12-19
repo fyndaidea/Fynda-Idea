@@ -1,0 +1,93 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CONTROL, FilterPopover, FilterSelect } from "@/components/ui/directory-controls";
+import { LayoutSwitcher } from "@/components/ui/layout-switcher";
+import { LETTER_GROUPS, NAME_SORTS, inLetterGroup, useDomList } from "@/lib/dom-list";
+
+const cn = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(" ");
+
+/**
+ * The one toolbar for list pages, under the page title: search on the left; sort, filters and
+ * layout on the right, all in one row; the result count underneath. Every page shows all of them:
+ * where a page supplies no sort or filters of its own, these work on the cards or rows on screen.
+ */
+export function DirectoryToolbar({
+  search,
+  onSearch,
+  onSubmit,
+  domSearch = false,
+  placeholder,
+  sort,
+  filters,
+  view,
+  count,
+  noun = ["item", "items"],
+}: {
+  search: string;
+  onSearch: (value: string) => void;
+  /** Set where searching waits for Enter. */
+  onSubmit?: () => void;
+  /** The page does no searching itself: hide the cards or rows that do not match. */
+  domSearch?: boolean;
+  placeholder: string;
+  sort?: { value: string; options: readonly { id: string; label: string }[]; onChange: (value: string) => void };
+  /** `count` is how many filters are narrowing the results. */
+  filters?: { count: number; onClear: () => void; children: ReactNode };
+  view?: ReactNode;
+  count?: string;
+  noun?: [string, string];
+}) {
+  const root = useRef<HTMLDivElement>(null);
+  const [ownSort, setOwnSort] = useState("default");
+  const [letter, setLetter] = useState("");
+  const list = useDomList(root, {
+    sort: sort ? null : ownSort,
+    matches: (name, text) => (filters || inLetterGroup(name, letter)) && (!domSearch || text.includes(search.trim().toLowerCase())),
+  });
+  const sorting = sort ?? { value: ownSort, options: NAME_SORTS, onChange: setOwnSort };
+  const filtering = filters ?? {
+    count: letter ? 1 : 0,
+    onClear: () => setLetter(""),
+    children: (
+      <FilterSelect label="Starts with" value={letter} active={Boolean(letter)} onChange={setLetter}>
+        <option value="">Any first letter</option>
+        {LETTER_GROUPS.map((group) => (
+          <option key={group} value={group}>Starts with {group}</option>
+        ))}
+      </FilterSelect>
+    ),
+  };
+  const counted = count ?? (list.shown === null ? "" : `${list.shown.toLocaleString("en-US")} ${list.shown === 1 ? noun[0] : noun[1]}`);
+
+  return (
+    <div ref={root} data-toolbar className="space-y-2">
+      <div className="relative flex flex-wrap items-center gap-2">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => onSearch(e.target.value)}
+          onKeyDown={onSubmit ? (e) => e.key === "Enter" && onSubmit() : undefined}
+          enterKeyHint={onSubmit ? "search" : undefined}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          className={cn(CONTROL, "w-full min-w-0 px-4 placeholder:text-[color:var(--muted-foreground,var(--muted))] md:w-auto md:max-w-md md:flex-1")}
+        />
+        <div className="flex items-center gap-2 md:ml-auto">
+          <FilterSelect label="Sort by" value={sorting.value} onChange={sorting.onChange}>
+            {sorting.options.map((option) => (
+              <option key={option.id} value={option.id}>Sort: {option.label}</option>
+            ))}
+          </FilterSelect>
+          <FilterPopover count={filtering.count} onClear={filtering.onClear}>
+            {filtering.children}
+          </FilterPopover>
+        </div>
+        <div className="ml-auto shrink-0 md:ml-0">{view ?? <LayoutSwitcher table={list.table} />}</div>
+      </div>
+      <p aria-live="polite" className="min-h-[1.25rem] px-4 text-left text-[12.5px] tabular-nums text-[color:var(--muted-foreground,var(--muted))]">
+        {counted}
+      </p>
+    </div>
+  );
+}
