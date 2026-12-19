@@ -1,5 +1,6 @@
 "use client";
 
+import { isDefaultBucketName } from "@/lib/buckets/default-names";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import { useId, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
@@ -50,7 +51,7 @@ export function IdeaBucketFilter({ value, onChange }: { value: string; onChange:
           <div className="idea-bucket-manage">
             {snapshot.buckets.length > 1 ? <button type="button" className="idea-bucket-new" onClick={() => setReordering((on) => !on)}>{reordering ? "Done reordering" : "Reorder buckets"}</button> : null}
             <NewBucketForm onCreate={async (name) => Boolean(await create(name))} />
-            {selected ? (
+            {selected && !isDefaultBucketName(selected.name) ? (
               <div>
                 <button type="button" onClick={() => {
                   const name = window.prompt("Rename bucket", selected.name)?.trim();

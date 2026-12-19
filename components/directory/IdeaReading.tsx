@@ -1,5 +1,6 @@
 "use client";
 
+import { NoBuildStatus } from "@/components/buckets/NoBuildStatus";
 import { useMemo, useRef, useState, type MouseEvent } from "react";
 import { MarkdownBody } from "@/components/docs/markdown-body";
 import type { Idea } from "@/lib/db/ideas-db";
@@ -51,6 +52,7 @@ export function IdeaReading({ idea }: { idea: Idea }) {
           <header><h3>At a glance</h3><span>{kicker}</span></header>
           <div>
             <h2 className="idea-reading-title">{idea.title}</h2>
+            {idea.id ? <NoBuildStatus item={String(idea.id)} /> : null}
             {idea.summary ? <p className="idea-reading-lead">{idea.summary}</p> : null}
           </div>
         </section>

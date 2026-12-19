@@ -33,7 +33,7 @@ export function NewBucketForm({ onCreate, label = "New bucket" }: { onCreate: (n
 /** Puts one idea into one of the signed-in user's buckets: a select on cards, buttons in the idea panel. */
 export function IdeaBucketControl({ ideaId, compact = false }: { ideaId: string; compact?: boolean }) {
   const { user, loading } = useAuth();
-  const { snapshot, current, note, ready, busy, error, retry, move, create } = useIdeaBuckets(user?.id, ideaId);
+  const { snapshot, current, ready, busy, error, retry, move, create } = useIdeaBuckets(user?.id, ideaId);
   if (loading) return <ShimmerBlock className="h-9 w-36" rounded="rounded-lg" label="Loading your buckets" />;
   if (!user) return compact ? <span className="idea-stage-badge">No bucket</span> : <Link className="idea-bucket-login" href={`/login?next=${encodeURIComponent("/ideas")}`}>Sign in to sort this idea</Link>;
   const problem = error ? <p role="alert" className="idea-bucket-error">{error} <button type="button" onClick={retry}>Try again</button></p> : null;
@@ -57,7 +57,6 @@ export function IdeaBucketControl({ ideaId, compact = false }: { ideaId: string;
             onClick={() => void move(ideaId, current === bucket.id ? null : bucket.id)}>{bucket.name}</button>
         ))}
       </div>
-      {note ? <p className="idea-bucket-hint"><strong>Reason:</strong> {note}</p> : null}
       <NewBucketForm onCreate={async (name) => {
         const bucket = await create(name);
         return bucket ? move(ideaId, bucket.id) : false;

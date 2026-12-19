@@ -1,5 +1,6 @@
 "use client";
 
+import { NoBuildStatus } from "@/components/buckets/NoBuildStatus";
 import { SideExtras } from "@/components/detail/SideExtras";
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
@@ -91,6 +92,7 @@ export function IdeaPreviewDialog({ idea, canEdit = false, categories = [], onId
             <h2 id={titleId}>{current.title}</h2>
             <FavoriteButton itemId={current.slug} itemTitle={current.title} itemSubtitle={current.summary} />
           </div>
+          {current.id ? <NoBuildStatus item={String(current.id)} /> : null}
           <p className="idea-lead">{current.summary}</p>
         </header>
         {current.highlights?.length ? <ul className="idea-highlights">{current.highlights.map((item) => <li key={item}>{item}</li>)}</ul> : null}
