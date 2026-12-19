@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChartColumn, Check, ChevronDown, Eye, Hammer, Megaphone, type LucideIcon } from "lucide-react";
+import { ChartColumn, Check, Eye, Hammer, Megaphone, type LucideIcon } from "lucide-react";
 import { MODE_INFO, VIEW_MODES, type ViewMode } from "@/lib/view-mode/modes";
 import { setViewMode, useViewMode } from "@/lib/view-mode/store";
 
@@ -42,16 +42,14 @@ export function ModeSwitcher() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`${MODE_INFO[mode].label} mode. Change mode`}
-        title="Change mode"
-        className={`inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-lg border px-2 text-[13px] font-medium transition ${
+        data-tip={`${MODE_INFO[mode].label} mode`}
+        className={`inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition ${
           mode === "view"
-            ? "border-[color:var(--card-border)] text-[color:var(--muted-foreground)] hover:bg-[color:var(--card-muted)] hover:text-[color:var(--foreground)]"
+            ? "border-[color:var(--card-border)] text-[color:var(--foreground)] hover:bg-[color:var(--card-muted)]"
             : "border-[color:var(--accent-border)] bg-[color:var(--accent-muted)] text-[color:var(--accent)]"
         }`}
       >
-        <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
-        <span className="hidden sm:inline">{MODE_INFO[mode].label}</span>
-        <ChevronDown className="hidden h-3.5 w-3.5 opacity-70 sm:block" aria-hidden />
+        <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden />
       </button>
       {open ? (
         <div

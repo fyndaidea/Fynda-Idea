@@ -11,6 +11,7 @@ import {
   Search, Share2, Shapes, ShoppingBag, Sparkles, Star, Swords, Target, Trash2, TrendingUp, Trophy, UserRound, Users, Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { IconTooltips } from "@/components/nav/icon-tooltips";
 import { createClient } from "@/lib/supabase/client";
 
 export type SideLink = { href: string; label: string; description?: string; active?: boolean; onClick?: (event: MouseEvent<HTMLAnchorElement>) => void };
@@ -313,6 +314,7 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
   return (
     <>
       <style>{CSS}</style>
+      <IconTooltips />
       {open && header ? createPortal(<h1 className="side-nav-title">{header.title}</h1>, header.bar) : null}
       {wide && preference
         ? createPortal(
