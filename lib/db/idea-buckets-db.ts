@@ -52,6 +52,13 @@ export async function bucketAssignments(userId: string, ideaIds: string[]): Prom
   return result;
 }
 
+/** The reasons kept with those ideas, for the ones that have one. */
+export async function bucketNotes(userId: string, ideaIds: string[]): Promise<Record<string, string>> {
+  if (!ideaIds.length) return {};
+  const rows = await getDb().selectFrom("idea_bucket_items").select(["idea_id", "note"]).where("user_id", "=", userId).where("idea_id", "in", ideaIds).where("note", "!=", "").execute();
+  return Object.fromEntries(rows.map((row) => [String(row.idea_id), row.note]));
+}
+
 async function assertNameFree(userId: string, name: string, exceptId?: string) {
   let query = getDb().selectFrom("idea_buckets").select("id").where("user_id", "=", userId).where(sql<string>`lower(name)`, "=", name.toLowerCase());
   if (exceptId) query = query.where("id", "!=", exceptId);
@@ -84,17 +91,19 @@ export async function deleteIdeaBucket(userId: string, id: string) {
 }
 
 /** Moves an idea into one of the user's buckets, or out of all of them when bucketId is null. */
-export async function moveIdeaToBucket(userId: string, ideaId: string, bucketId: string | null) {
+export async function moveIdeaToBucket(userId: string, ideaId: string, bucketId: string | null, note = "") {
   const idea = await getDb().selectFrom("ideas").select("id").where("id", "=", ideaId).where("status", "=", "published").executeTakeFirst();
   if (!idea) throw new BucketError("Idea not found.", 404);
   if (!bucketId) {
     await getDb().deleteFrom("idea_bucket_items").where("user_id", "=", userId).where("idea_id", "=", ideaId).execute();
     return;
   }
-  const bucket = await getDb().selectFrom("idea_buckets").select("id").where("id", "=", bucketId).where("user_id", "=", userId).executeTakeFirst();
+  const bucket = await getDb().selectFrom("idea_buckets").select(["id", "name"]).where("id", "=", bucketId).where("user_id", "=", userId).executeTakeFirst();
   if (!bucket) throw new BucketError("Bucket not found.", 404);
-  await getDb().insertInto("idea_bucket_items").values({ user_id: userId, idea_id: ideaId, bucket_id: bucketId })
-    .onConflict((conflict) => conflict.columns(["user_id", "idea_id"]).doUpdateSet({ bucket_id: bucketId, moved_at: new Date() })).execute();
+  const reason = note.trim().slice(0, 2000);
+  if (bucket.name.trim().toLowerCase() === "no build" && !reason) throw new BucketError("A reason is needed for No Build.", 428);
+  await getDb().insertInto("idea_bucket_items").values({ user_id: userId, idea_id: ideaId, bucket_id: bucketId, note: reason })
+    .onConflict((conflict) => conflict.columns(["user_id", "idea_id"]).doUpdateSet({ bucket_id: bucketId, note: reason, moved_at: new Date() })).execute();
 }
 
 /** Saves a new order. The list must be exactly this user's buckets, so a stale list changes nothing. */

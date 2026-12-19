@@ -137,6 +137,7 @@ export interface IdeaBucketItems {
   user_id: string;
   idea_id: string;
   bucket_id: string;
+  note: Generated<string>;
   moved_at: Generated<Date>;
 }
 

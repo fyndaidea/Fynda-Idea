@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => null);
     if (body?.expectedUserId !== undefined && body.expectedUserId !== userId) return bucketJson({ error: "Your account changed. Reload and try again." }, 409);
     if (!bucketIdSchema.safeParse(body?.ideaId).success || (body.bucketId !== null && !bucketIdSchema.safeParse(body.bucketId).success)) return bucketJson({ error: "Valid idea and bucket required" }, 400);
-    await moveIdeaToBucket(userId, body.ideaId, body.bucketId);
+    await moveIdeaToBucket(userId, body.ideaId, body.bucketId, typeof body.note === "string" ? body.note : "");
     return bucketJson({ ok: true });
   });
 }

@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { bucketAssignments, createIdeaBucket, listIdeaBuckets } from "@/lib/db/idea-buckets-db";
+import { bucketAssignments, bucketNotes, createIdeaBucket, listIdeaBuckets } from "@/lib/db/idea-buckets-db";
 import { bucketIdSchema, bucketJson, bucketNameSchema, withBucketUser } from "@/lib/ideas/bucket-api";
 
 export const dynamic = "force-dynamic";
@@ -9,8 +9,8 @@ export async function GET(request: NextRequest) {
   return withBucketUser(request, "buckets GET", async (userId) => {
     const ids = [...new Set((request.nextUrl.searchParams.get("ideaIds") ?? "").split(",").filter(Boolean))];
     if (ids.length > 100 || ids.some((id) => !bucketIdSchema.safeParse(id).success)) return bucketJson({ error: "Choose up to 100 valid ideas" }, 400);
-    const [snapshot, assignments] = await Promise.all([listIdeaBuckets(userId), bucketAssignments(userId, ids)]);
-    return bucketJson({ userId, ...snapshot, assignments });
+    const [snapshot, assignments, notes] = await Promise.all([listIdeaBuckets(userId), bucketAssignments(userId, ids), bucketNotes(userId, ids)]);
+    return bucketJson({ userId, ...snapshot, assignments, notes });
   });
 }
 
