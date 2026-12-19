@@ -158,6 +158,8 @@ const CSS = `
 .side-nav:not([data-panel]) .side-nav-rail { width:calc(${RAIL_WIDTH} - 1px); }
 .side-nav-section-button { display:flex; width:4rem; flex-shrink:0; flex-direction:column; align-items:center; gap:4px; padding:8px 0; border:0; border-radius:12px; background:transparent; color:${MUTED}; font-size:10px; font-weight:600; line-height:1.2; cursor:pointer; }
 .side-nav-section-button span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.side-nav-direct { text-align:center; text-decoration:none; }
+.side-nav-direct span { white-space:normal; }
 .side-nav-section-button:hover { color:var(--foreground, inherit); background:${PANEL}; }
 .side-nav-section-button[data-current] { color:var(--accent, inherit); }
 .side-nav-section-button[aria-expanded="true"] { background:${PANEL}; color:var(--accent, inherit); box-shadow:0 1px 4px rgba(0,0,0,.08); }
@@ -200,7 +202,7 @@ const KEEPS_HEADING = ["/", "/dashboard", "/store"];
 /** Hides the heading of a page the sidebar links to, with its subline and rule, and returns what it said. */
 function liftHeading(): string | null {
   const here = location.pathname.replace(/(.)\/$/, "$1");
-  const links = [...document.querySelectorAll<HTMLAnchorElement>(".side-nav-link")];
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".side-nav-link, .side-nav-direct")];
   if (KEEPS_HEADING.includes(here) || !links.some((link) => link.pathname === here)) return null;
   const main = document.querySelector("main");
   const heading = main?.querySelector("h1");
@@ -269,7 +271,7 @@ function watchTabbing() {
 type Tip = { label: string; detail?: string; Icon: LucideIcon; top: number; arrow: number; rail?: boolean };
 
 /** Rail icons for the usual section names; any other section borrows its first link's icon. */
-const SECTION_ICONS: Record<string, LucideIcon> = { Products: Package, Ecosystem: Building2, Browse: Shapes, Learn: BookOpen, More: ShoppingBag };
+const SECTION_ICONS: Record<string, LucideIcon> = { Products: Package, Ecosystem: Building2, Browse: Shapes, Learn: BookOpen };
 
 /** The navigation as a rail of sections whose panel opens on request. Settings can move it to the header. */
 export function SideNav({ sections, brand }: { sections: SideSection[]; brand: ReactNode }) {
@@ -280,7 +282,9 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
   // The section picked on the rail; until then the panel shows the one holding the current page.
   const pathname = usePathname();
   const [pick, setPick] = useState<{ path: string; index: number } | null>(null);
-  const groups = sections.filter((section) => section.links.length);
+  // "More" is not a section: its links sit on the rail themselves.
+  const groups = sections.filter((section) => section.links.length && section.label !== "More");
+  const direct = sections.find((section) => section.label === "More")?.links ?? [];
   const current = groups.findIndex((section) => section.links.some((link) => link.active));
   // A pick is for the page it was made on, so the panel follows the next page.
   const shown = pick?.path === pathname && pick.index < groups.length ? pick.index : Math.max(0, current);
@@ -339,6 +343,26 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                         <Icon size={17} aria-hidden />
                         <span>{name}</span>
                       </button>
+                    );
+                  })}
+                  {direct.map((link) => {
+                    const Icon = iconFor(link.href);
+                    return (
+                      <Link
+                        key={`${link.href} ${link.label}`}
+                        href={link.href}
+                        onClick={(event) => {
+                          hideTip();
+                          link.onClick?.(event);
+                        }}
+                        aria-current={link.active ? "page" : undefined}
+                        data-current={link.active || undefined}
+                        className="side-nav-section-button side-nav-direct"
+                        {...tipProps({ label: link.label, detail: link.description ?? DETAILS[segmentOf(link.href)], Icon, rail: true })}
+                      >
+                        <Icon size={17} aria-hidden />
+                        <span>{link.label}</span>
+                      </Link>
                     );
                   })}
                 </div>
