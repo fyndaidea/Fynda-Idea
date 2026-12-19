@@ -1,5 +1,6 @@
 "use client";
 
+import { opensInDialog } from "@/lib/dialog-preference";
 import Link from "next/link";
 import { useCallback, useState, type ReactNode } from "react";
 import type { Idea } from "@/lib/db/ideas-db";
@@ -28,6 +29,7 @@ export function IdeaPreviewLink({ idea, children, className, canEdit = false, ca
         aria-haspopup="dialog"
         onClick={(event) => {
           if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          if (!opensInDialog()) return;
           event.preventDefault();
           setOpen(true);
         }}
