@@ -1,5 +1,6 @@
 "use client";
 
+import { SideExtras } from "@/components/detail/SideExtras";
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -105,6 +106,9 @@ export function IdeaPreviewDialog({ idea, canEdit = false, categories = [], onId
           )}
         </section>
         {current.tags?.length ? <ul className="idea-tags" aria-label="Tags">{current.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul> : null}
+        <div className="mt-6 grid gap-5">
+          <SideExtras kind="idea" itemKey={current.slug} name={current.title} tagline={current.summary} />
+        </div>
       </div>
       <footer className="idea-preview-footer">
         {!details && !error && !current.updatedAt ? <ShimmerBlock className="h-10 w-40" label="Loading idea metadata" /> : <IdeaUpdatedMeta idea={current} />}

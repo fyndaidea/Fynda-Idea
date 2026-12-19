@@ -1,5 +1,6 @@
 "use client";
 
+import { SideExtras } from "@/components/detail/SideExtras";
 import { ArrowLeft } from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import FavoriteButton from "@/components/favorites/FavoriteButton";
@@ -210,6 +211,9 @@ function IdeaMoreDetails({ idea, canEdit, editing, onEdit }: { idea: Idea | null
           <span>Save idea</span>
         </div>
         {canEdit && !editing ? <IdeaEditButton onClick={onEdit} /> : null}
+      </div>
+      <div className="ideas-aside-block grid gap-5">
+        <SideExtras kind="idea" itemKey={idea.slug} name={idea.title} tagline={idea.summary} />
       </div>
       {idea.id ? (
         <div className="ideas-aside-block">
