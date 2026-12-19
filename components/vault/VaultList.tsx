@@ -1,0 +1,96 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { VAULT_PLURAL } from "@/lib/vault/config";
+import type { VaultSummary } from "@/lib/vault/types";
+import { api, card, field, muted, primary, secondary, send, SignedIn } from "./shared";
+
+function Projects() {
+  const router = useRouter();
+  const [projects, setProjects] = useState<VaultSummary[] | null>(null);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let live = true;
+    api<{ projects: VaultSummary[] }>("/api/vault")
+      .then((data) => live && (setProjects(data.projects), setError("")))
+      .catch((e: Error) => live && setError(e.message));
+    return () => {
+      live = false;
+    };
+  }, [attempt]);
+
+  const create = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      const { id } = await api<{ id: string }>("/api/vault", send("POST", { name }));
+      router.push(`/vault/${id}`);
+    } catch (e) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+      <h1 className="text-2xl font-bold tracking-tight">Venture Vault</h1>
+      <h2 className="mt-4 text-base font-semibold">My {VAULT_PLURAL}</h2>
+      <p className={`mt-0.5 text-sm ${muted}`}>Ideas, tasks, files and numbers in one private place.</p>
+
+      <form onSubmit={create} className="mt-4 flex max-w-xl gap-2">
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="Name your new project" aria-label="Project name" className={field} />
+        <button type="submit" disabled={busy || !name.trim()} className={primary}>
+          New project
+        </button>
+      </form>
+      {error ? (
+        <p role="alert" className="mt-3 text-sm">
+          {error}{" "}
+          <button type="button" className="underline" onClick={() => setAttempt((n) => n + 1)}>
+            Try again
+          </button>
+        </p>
+      ) : null}
+
+      {projects === null && !error ? <p className={`mt-8 text-sm ${muted}`}>Loading…</p> : null}
+      {projects?.length === 0 ? (
+        <div className={`${card} mt-8 p-8 text-center`}>
+          <p className="font-semibold">No projects yet</p>
+          <p className={`mt-1 text-sm ${muted}`}>Name one above to start planning it.</p>
+          <button type="button" className={`${secondary} mt-4`} onClick={() => setName("My first project")}>
+            Suggest a name
+          </button>
+        </div>
+      ) : null}
+      {projects?.length ? (
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {projects.map((p) => (
+            <li key={p.id}>
+              <Link href={`/vault/${p.id}`} className={`${card} block h-full p-4 hover:border-[color:var(--foreground)]`}>
+                <p className={`text-[11px] font-semibold uppercase tracking-wide ${muted}`}>{p.stage}</p>
+                <p className="mt-1 truncate text-[15px] font-semibold">{p.name}</p>
+                <p className={`mt-1 line-clamp-2 min-h-10 text-[13px] leading-5 ${muted}`}>{p.description || "No description yet."}</p>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[color:var(--card-border)]">
+                  <div className="h-full bg-[color:var(--foreground)]" style={{ width: `${p.tasks ? (p.done / p.tasks) * 100 : 0}%` }} />
+                </div>
+                <p className={`mt-2 text-[12px] ${muted}`}>
+                  {p.done}/{p.tasks} tasks · {p.files} {p.files === 1 ? "file" : "files"}
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+export function VaultList() {
+  return <SignedIn>{() => <Projects />}</SignedIn>;
+}

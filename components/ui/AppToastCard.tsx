@@ -59,10 +59,10 @@ export function AppToastCard({ id, tone, title, description, duration }: AppToas
       progress.style.transform = `scaleX(${Math.min(1, Math.max(0, frac))})`;
     };
 
-    const isPaused = () =>
-      document.hidden ||
-      host?.getAttribute("data-expanded") === "true" ||
-      host?.dataset.swiping === "true";
+    // Only a pointer really on this card pauses it. Sonner's "expanded" flag can stay set after a
+    // toast under the pointer closes, which left the others on screen for good.
+    let hovering = false;
+    const isPaused = () => document.hidden || hovering || host?.dataset.swiping === "true";
 
     const stop = () => {
       if (timeoutId !== undefined) {
@@ -113,13 +113,25 @@ export function AppToastCard({ id, tone, title, description, duration }: AppToas
     const mo = host
       ? new MutationObserver(reconcile)
       : null;
-    mo?.observe(host!, { attributes: true, attributeFilter: ["data-expanded", "data-swiping"] });
+    mo?.observe(host!, { attributes: true, attributeFilter: ["data-swiping"] });
     document.addEventListener("visibilitychange", reconcile);
+    const enter = () => {
+      hovering = true;
+      reconcile();
+    };
+    const leave = () => {
+      hovering = false;
+      reconcile();
+    };
+    root.addEventListener("pointerenter", enter);
+    root.addEventListener("pointerleave", leave);
 
     return () => {
       stop();
       mo?.disconnect();
       document.removeEventListener("visibilitychange", reconcile);
+      root.removeEventListener("pointerenter", enter);
+      root.removeEventListener("pointerleave", leave);
     };
   }, [id, duration, showProgress]);
 

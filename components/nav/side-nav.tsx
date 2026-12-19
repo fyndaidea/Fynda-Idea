@@ -18,6 +18,7 @@ export type SideSection = { label?: string; links: SideLink[] };
 
 /** Icons by destination, so every app's menu gets them without listing them in its config. */
 const ICONS: Record<string, LucideIcon> = {
+  vault: Briefcase,
   "": Home, ads: Megaphone, agencies: Briefcase, apps: LayoutGrid, articles: Newspaper, best: Trophy, buckets: Layers,
   build: Hammer, dashboard: LayoutDashboard, categories: Shapes, charts: BarChart3, collections: Library, communities: MessagesSquare,
   companies: Building2, competitors: Swords, countries: Globe, designs: Palette, events: CalendarDays,
@@ -33,6 +34,7 @@ const iconFor = (href: string) => ICONS[segmentOf(href)] ?? Circle;
 
 /** What the hover callout says for a link that brings no description of its own. */
 const DETAILS: Record<string, string> = {
+  vault: "Plan and track your own projects",
   "": "The home page", agencies: "Teams you can hire", apps: "Browse the app directory", articles: "Guides and explainers",
   best: "The top picks in each area", buckets: "Your private lists", build: "Ideas worth building", categories: "Browse by category",
   charts: "Rankings at a glance", collections: "Lists to start from", communities: "Places where people gather", companies: "Who is behind the products",
