@@ -26,6 +26,11 @@ function subscribe(listener: () => void) {
   return () => window.removeEventListener(CHANGED, listener);
 }
 
+/** The layout the visitor picked, or "" before they pick one. */
+export function useListLayout() {
+  return useSyncExternalStore(subscribe, read, () => "");
+}
+
 export function LayoutSwitcher({ table = false }: { table?: boolean }) {
   // "" until the visitor picks one: each page then shows its own layout.
   const picked = useSyncExternalStore(subscribe, read, () => "");
