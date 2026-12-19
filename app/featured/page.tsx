@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state";
 import { ListTools } from "@/components/ui/list-tools";
 import type { Metadata } from "next";
 import { CollectionIdeaRow } from "@/components/content/CollectionIdeaRow";
@@ -26,7 +27,7 @@ export default async function FeaturedPage() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-[color:var(--muted)]">No featured ideas yet.</p>
+            <EmptyState>No featured ideas yet.</EmptyState>
           )}
         </ListTools>
       </div>

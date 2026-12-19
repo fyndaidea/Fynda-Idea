@@ -1,5 +1,8 @@
 "use client";
 
+import { FilterSelect } from "@/components/ui/directory-controls";
+import { DirectoryToolbar } from "@/components/ui/directory-toolbar";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
@@ -14,7 +17,6 @@ import {
   panelClass,
   textareaClass,
 } from "@/lib/ui-classes";
-import { SearchableSelect } from "@/components/ui/SearchableMultiSelect";
 import { Container } from "@/components/ui";
 import Dialog, { DialogFooterActions } from "@/components/ui/DialogShell";
 import { ShimmerBlock } from "@/components/ui/Shimmer";
@@ -265,17 +267,16 @@ export default function FeedbackPage() {
 
       {!loading && tab === "feedback" ? (
         <div className="mt-6">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
-              <input
-                type="search"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Search requests…"
-                className={`${inputClass} sm:max-w-xs`}
-              />
-              <SearchableSelect
-                options={[
+          <DirectoryToolbar
+            search={q}
+            onSearch={setQ}
+            placeholder="Search requests…"
+            filters={{
+              count: status ? 1 : 0,
+              onClear: () => setStatus(""),
+              children: (
+                <FilterSelect label="Status" value={status} active={Boolean(status)} onChange={setStatus}>
+                  {[
                   { value: "", label: "All statuses" },
                   { value: "open", label: "Open" },
                   { value: "under_review", label: "Under review" },
@@ -283,15 +284,16 @@ export default function FeedbackPage() {
                   { value: "in_progress", label: "In progress" },
                   { value: "shipped", label: "Shipped" },
                   { value: "closed", label: "Closed" },
-                ]}
-                value={status}
-                onChange={setStatus}
-              />
-            </div>
-            <p className="text-xs text-[color:var(--muted)]">{posts.length} posts</p>
-          </div>
+                  ].map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </FilterSelect>
+              ),
+            }}
+            count={`${posts.length} posts`}
+          />
 
-          <div className="mt-4 space-y-3">
+          <div data-list={posts.length ? true : undefined} className="mt-4 space-y-3">
             {posts.map((p) => (
               <div key={p.id} className={`${panelClass} p-4`}>
                 <div className="flex items-start justify-between gap-4">
@@ -334,9 +336,7 @@ export default function FeedbackPage() {
             ))}
 
             {posts.length === 0 ? (
-              <div className={`${panelClass} p-6 text-sm text-[color:var(--muted)]`}>
-                No requests yet. Be the first to share what would help you explore startup ideas.
-              </div>
+              <EmptyState>No requests yet. Be the first to share what would help you explore startup ideas.</EmptyState>
             ) : null}
           </div>
         </div>
@@ -359,7 +359,7 @@ export default function FeedbackPage() {
             </div>
           ))}
           {sortedRoadmap.length === 0 ? (
-            <div className={`${panelClass} p-6 text-sm text-[color:var(--muted)]`}>No roadmap items yet.</div>
+            <EmptyState>No roadmap items yet.</EmptyState>
           ) : null}
         </div>
       ) : null}
@@ -387,9 +387,7 @@ export default function FeedbackPage() {
             </div>
           ))}
           {releases.length === 0 ? (
-            <div className={`${panelClass} p-6 text-sm text-[color:var(--muted)]`}>
-              No release notes published yet.
-            </div>
+            <EmptyState>No release notes published yet.</EmptyState>
           ) : null}
         </div>
       ) : null}

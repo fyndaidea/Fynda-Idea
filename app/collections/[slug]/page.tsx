@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Script from "next/script";
@@ -112,9 +113,7 @@ export default async function CollectionDetailPage({ params }: Props) {
                 ))}
               </ul>
             ) : (
-              <p className="mt-6 rounded-xl border border-[color:var(--card-border)] bg-[color:var(--card)] px-5 py-8 text-center text-sm text-[color:var(--muted)]">
-                No ideas in this collection yet.
-              </p>
+              <EmptyState>No ideas in this collection yet.</EmptyState>
             )}
           </div>
 

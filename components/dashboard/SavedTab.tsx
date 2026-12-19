@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
+import { DirectoryToolbar } from "@/components/ui/directory-toolbar";
 import Link from "next/link";
 import { useState } from "react";
 import { Lightbulb } from "lucide-react";
@@ -25,23 +27,17 @@ export function SavedTab() {
       <section className={`${panelClass} p-5 sm:p-8`}>
         <p className="dash-kicker">In focus</p>
         <h2 className="mb-4 mt-1 text-2xl font-bold tracking-tight">Saved ideas</h2>
-        <input
-          className={inputClass}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search saved ideas"
-          aria-label="Search saved ideas"
-        />
+        <DirectoryToolbar search={query} onSearch={setQuery} placeholder="Search saved ideas" />
 
         {items.length === 0 ? (
-          <p className="mt-6 text-sm text-[color:var(--muted)]">
+          <EmptyState>
             {needle ? "Nothing matches your search." : "Nothing saved here yet."}{" "}
             <Link href="/ideas" className="font-semibold text-[color:var(--accent)] hover:underline">
               Start exploring
             </Link>
-          </p>
+          </EmptyState>
         ) : (
-          <ol className="mt-4 divide-y divide-[color:var(--card-border)]">
+          <ol data-list className="mt-4 divide-y divide-[color:var(--card-border)]">
             {items.map((item, index) => {
               return (
                 <li key={item.id} className="flex flex-wrap items-center gap-4 py-4">

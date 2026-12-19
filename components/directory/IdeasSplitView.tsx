@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { SideExtras } from "@/components/detail/SideExtras";
 import { ArrowLeft } from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
@@ -119,7 +120,7 @@ export function IdeasSplitView({
           </div>
         )) : ideas.length === 0 ? (
           <div className="ideas-split-list-empty" role="status">
-            <p>No ideas match</p>
+            <EmptyState>No ideas match</EmptyState>
             <p>Try a different search or clear your filters.</p>
           </div>
         ) : ideas.map((idea) => {

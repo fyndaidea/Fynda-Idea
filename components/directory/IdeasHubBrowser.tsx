@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useFavoritesContext } from "@/components/favorites/FavoritesProvider";
 import { IdeaCard, IdeaCardSkeleton } from "@/components/directory/IdeaCard";
@@ -231,7 +232,7 @@ export function IdeasHubBrowser({
 
       {noResults ? (
         <div className="rounded-2xl border border-[color:var(--card-border)] bg-[color:var(--card)] px-6 py-12 text-center">
-          <p className="text-base font-semibold text-[color:var(--foreground)]">No ideas match</p>
+          <EmptyState>No ideas match</EmptyState>
           <p className="mt-2 text-sm text-[color:var(--muted)]">Try a different search or clear your filters.</p>
         </div>
       ) : null}

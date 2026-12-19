@@ -1,4 +1,5 @@
 'use client';
+import { EmptyState } from "@/components/ui/empty-state";
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -32,7 +33,7 @@ export default function StoreAdmin({ products }: { products: Product[] }) {
       setEditing(data.id); setMessage(form.published ? 'Product published.' : 'Draft saved.'); router.refresh();
     } catch(e) { setError(e instanceof Error ? e.message : 'Save failed.'); } finally { setBusy(false); }
   }
-  return <div className="store-admin-grid"><section><div className="store-section-heading"><h2>Products ({products.length})</h2><button className="store-link" onClick={()=>edit()}>+ New product</button></div>{products.length ? products.map(p=><button key={p.id} onClick={()=>edit(p)} className={`store-product-row ${editing===p.id?'store-selected':''}`}><span><b>{p.title}</b><small>{p.category} · {p.published?'Published':'Draft'}</small></span><strong>{money(p.amount_cents,p.currency)}</strong></button>) : <p>No products yet. Create the first product for this app.</p>}<p className="store-note">Unpublish a product to remove it from the catalog. Existing purchases retain their original files. Keep old files in storage.</p></section>
+  return <div className="store-admin-grid"><section><div className="store-section-heading"><h2>Products ({products.length})</h2><button className="store-link" onClick={()=>edit()}>+ New product</button></div>{products.length ? products.map(p=><button key={p.id} onClick={()=>edit(p)} className={`store-product-row ${editing===p.id?'store-selected':''}`}><span><b>{p.title}</b><small>{p.category} · {p.published?'Published':'Draft'}</small></span><strong>{money(p.amount_cents,p.currency)}</strong></button>) : <EmptyState>No products yet. Create the first product for this app.</EmptyState>}<p className="store-note">Unpublish a product to remove it from the catalog. Existing purchases retain their original files. Keep old files in storage.</p></section>
     <form className="store-editor" onSubmit={save}><h2>{editing ? 'Edit product' : 'New digital product'}</h2><p className="store-note">This product belongs only to this app’s catalog.</p>
       {(['title','slug','summary','category','format'] as const).map(key=><label key={key}>{key==='slug'?'Product URL':key[0].toUpperCase()+key.slice(1)}<input required maxLength={key==='summary'?300:key==='title'?150:key==='slug'?100:key==='category'?80:40} value={form[key]} onChange={e=>setForm(f=>({...f,[key]:e.target.value}))}/></label>)}
       <label>Description<textarea required rows={6} maxLength={20000} value={form.description} onChange={e=>setForm(f=>({...f,description:e.target.value}))}/></label>

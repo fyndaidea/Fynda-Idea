@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -61,7 +62,7 @@ function Projects() {
       {projects === null && !error ? <p className={`mt-8 text-sm ${muted}`}>Loading…</p> : null}
       {projects?.length === 0 ? (
         <div className={`${card} mt-8 p-8 text-center`}>
-          <p className="font-semibold">No projects yet</p>
+          <EmptyState>No projects yet</EmptyState>
           <p className={`mt-1 text-sm ${muted}`}>Name one above to start planning it.</p>
           <button type="button" className={`${secondary} mt-4`} onClick={() => setName("My first project")}>
             Suggest a name

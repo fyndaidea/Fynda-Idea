@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state";
 import { ListTools } from "@/components/ui/list-tools";
 import { listCollectionSummaries } from "@/lib/db/collections-db";
 import { CollectionCard } from "@/components/content/CollectionCard";
@@ -35,9 +36,7 @@ export default async function CollectionsPage() {
             </div>
           </ListTools>
         ) : (
-          <p className="rounded-xl border border-[color:var(--card-border)] bg-[color:var(--card)] px-5 py-8 text-center text-sm text-[color:var(--muted)]">
-            No collections published yet.
-          </p>
+          <EmptyState>No collections published yet.</EmptyState>
         )}
       </div>
     </main>

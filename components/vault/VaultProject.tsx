@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -155,7 +156,7 @@ function Ideas({ data, actions }: { data: Data; actions: Actions }) {
           ))}
         </ul>
       ) : (
-        <p className={`text-sm ${muted}`}>No ideas yet.</p>
+        <EmptyState>No ideas yet.</EmptyState>
       )}
     </Panel>
   );

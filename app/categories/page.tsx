@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state";
 import { ListTools } from "@/components/ui/list-tools";
 import { listCategorySummaries } from "@/lib/db/categories-db";
 import { CategoryCard } from "@/components/content/CategoryCard";
@@ -35,9 +36,7 @@ export default async function CategoriesPage() {
             </div>
           </ListTools>
         ) : (
-          <p className="rounded-xl border border-[color:var(--card-border)] bg-[color:var(--card)] px-5 py-8 text-center text-sm text-[color:var(--muted)]">
-            No categories published yet.
-          </p>
+          <EmptyState>No categories published yet.</EmptyState>
         )}
       </div>
     </main>
