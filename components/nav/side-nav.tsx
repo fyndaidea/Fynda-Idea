@@ -163,7 +163,9 @@ const CSS = `
 .side-nav-direct span { white-space:normal; }
 .side-nav-section-button:hover { color:var(--foreground, inherit); background:${PANEL}; }
 .side-nav-section-button[data-current] { color:var(--accent, inherit); }
-.side-nav-section-button[aria-expanded="true"] { background:${PANEL}; color:var(--accent, inherit); box-shadow:0 1px 4px rgba(0,0,0,.08); }
+/* Open only shows whose links the panel lists; red is kept for the section holding the current page. */
+.side-nav-section-button[aria-expanded="true"] { background:${PANEL}; color:var(--foreground, inherit); box-shadow:0 1px 4px rgba(0,0,0,.08); }
+.side-nav-section-button[aria-expanded="true"][data-current] { color:var(--accent, inherit); }
 .side-nav-panel { display:flex; width:${PANEL_WIDTH}; min-width:0; flex-shrink:0; flex-direction:column; align-items:center; border-left:1px solid ${LINE}; background:${HOVER}; }
 .side-nav:not([data-panel]) .side-nav-panel { display:none; }
 .side-nav-mark { display:flex; min-height:44px; flex-shrink:0; align-items:center; justify-content:center; margin-bottom:6px; }
