@@ -88,12 +88,16 @@ export async function countIdeasForCategory(categoryId: string) {
 }
 
 export async function enrichCategorySummaries(rows: CategoryRow[]): Promise<CategorySummary[]> {
-  return Promise.all(
-    rows.map(async (row) => ({
-      ...row,
-      idea_count: await countIdeasForCategory(String(row.id)),
-    }))
-  );
+  if (!rows.length) return [];
+  // One query for every category: a count query each used up the connection pool.
+  const counts = await sql<{ category_id: string; total: string }>`
+    select c.category_id, count(*) as total
+    from public.ideas i cross join lateral unnest(i.category_ids) as c(category_id)
+    where i.status = 'published' and c.category_id in (${sql.join(rows.map((row) => sql`${String(row.id)}::uuid`))})
+    group by c.category_id
+  `.execute(getDb());
+  const byId = new Map(counts.rows.map((row) => [String(row.category_id), Number(row.total)]));
+  return rows.map((row) => ({ ...row, idea_count: byId.get(String(row.id)) ?? 0 }));
 }
 
 export async function listCategorySummaries(options?: { includeUnpublished?: boolean; limit?: number }) {
