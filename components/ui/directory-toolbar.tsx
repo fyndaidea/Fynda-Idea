@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { CONTROL, FilterPopover, FilterSelect } from "@/components/ui/directory-controls";
 import { LayoutSwitcher } from "@/components/ui/layout-switcher";
 import { LETTER_GROUPS, NAME_SORTS, inLetterGroup, useDomList } from "@/lib/dom-list";
@@ -80,6 +81,21 @@ export function DirectoryToolbar({
       ? count
       : `${all !== undefined && narrowed && matched < all ? `${format(matched)}/${format(all)}` : format(matched)} ${(all ?? matched) === 1 ? noun[0] : noun[1]}${suffix ? ` · ${suffix}` : ""}`;
 
+  // A page with filter tags gives the count a place at the right of that row.
+  const [slot, setSlot] = useState<Element | null>(null);
+  useEffect(() => {
+    const find = () => setSlot(document.querySelector("main [data-count-slot]"));
+    find();
+    const observer = new MutationObserver(find);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
+  const countLine = (
+    <p aria-live="polite" className={cn("text-[12.5px] tabular-nums text-[color:var(--muted-foreground,var(--muted))]", slot ? "whitespace-nowrap" : "min-h-[1.25rem] px-4 text-left")}>
+      {counted}
+    </p>
+  );
+
   return (
     <div ref={root} data-toolbar className="space-y-2">
       <div className="relative flex flex-wrap items-center gap-2">
@@ -106,9 +122,7 @@ export function DirectoryToolbar({
         <div data-toolbar-actions className="ml-auto flex items-center gap-2 empty:hidden md:ml-0" />
         <div className="ml-auto shrink-0 md:ml-0">{view ?? <LayoutSwitcher />}</div>
       </div>
-      <p aria-live="polite" className="min-h-[1.25rem] px-4 text-left text-[12.5px] tabular-nums text-[color:var(--muted-foreground,var(--muted))]">
-        {counted}
-      </p>
+      {slot ? createPortal(countLine, slot) : countLine}
     </div>
   );
 }
