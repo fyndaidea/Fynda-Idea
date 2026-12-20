@@ -15,6 +15,7 @@ export function SquareCard({
   featured,
   badges,
   corner,
+  updated,
   meta,
   pill,
   tagline,
@@ -30,6 +31,8 @@ export function SquareCard({
   featured?: boolean;
   badges?: ReactNode;
   corner?: ReactNode;
+  /** When it last changed; on its own line under the title. */
+  updated?: string;
   meta?: ReactNode;
   pill?: ReactNode;
   tagline?: string;
@@ -52,6 +55,7 @@ export function SquareCard({
               {badges}
               {corner ? <span className={styles.corner}>{corner}</span> : null}
             </div>
+            {updated ? <p className={styles.updated}>{updated}</p> : null}
             {meta ? <p className={styles.meta}>{meta}</p> : null}
             {pill ? <span className={styles.pill}>{pill}</span> : null}
           </div>
