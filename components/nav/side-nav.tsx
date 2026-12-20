@@ -328,6 +328,8 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
         onClick={(event) => {
           hideTip();
           link.onClick?.(event);
+          // A page without a sub menu closes the open panel straight away, not once the page has loaded.
+          if (!event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) setPick({ path: pathname, index: -1 });
         }}
         aria-current={link.active ? "page" : undefined}
         data-current={link.active || undefined}
