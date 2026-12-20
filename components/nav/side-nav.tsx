@@ -286,7 +286,9 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
   const direct = sections.find((section) => section.label === "More")?.links ?? [];
   const current = groups.findIndex((section) => section.links.some((link) => link.active));
   // A pick is for the page it was made on, so the panel follows the next page.
-  const shown = pick?.path === pathname && pick.index < groups.length ? pick.index : Math.max(0, current);
+  const onRail = current < 0 && direct.some((link) => link.active);
+  const shown = pick?.path === pathname && pick.index < groups.length ? pick.index : onRail ? -1 : Math.max(0, current);
+  const panel = !collapsed && shown >= 0;
   // The callout for the item under the pointer or holding focus.
   const [tip, setTip] = useState<Tip | null>(null);
 
@@ -295,7 +297,7 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
   useEffect(watchAccount, []);
   useEffect(watchTabbing, []);
   useEffect(() => mark(HEADER, !preference), [preference]);
-  useEffect(() => mark(PANEL_OPEN, !collapsed), [collapsed]);
+  useEffect(() => mark(PANEL_OPEN, panel), [panel]);
 
   const hideTip = () => setTip(null);
   const showTip = (content: Omit<Tip, "top" | "arrow">) => (event: { currentTarget: Element }) => {
@@ -317,14 +319,14 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
       {wide && preference
         ? createPortal(
             <>
-              <aside className="side-nav" data-open data-panel={collapsed ? undefined : true}>
+              <aside className="side-nav" data-open data-panel={panel ? true : undefined}>
                 <div className="side-nav-rail">
                   {/* The logo's mark alone: the rail has no room for the name. */}
                   <div className="side-nav-mark">{brand}</div>
                   {groups.map((section, index) => {
                     const name = section.label ?? "Menu";
                     const Icon = SECTION_ICONS[name] ?? iconFor(section.links[0]!.href);
-                    const openHere = !collapsed && index === shown;
+                    const openHere = panel && index === shown;
                     return (
                       <button
                         key={section.label ?? index}
@@ -370,11 +372,12 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                     className="side-nav-line"
                     onClick={() => {
                       hideTip();
-                      setCollapsed(!collapsed);
+                      if (shown < 0) setPick({ path: pathname, index: 0 });
+                      setCollapsed(panel);
                     }}
-                    aria-expanded={!collapsed}
-                    aria-label={collapsed ? "Open menu panel" : "Close menu panel"}
-                    title={collapsed ? "Open menu panel" : "Close menu panel"}
+                    aria-expanded={panel}
+                    aria-label={panel ? "Close menu panel" : "Open menu panel"}
+                    title={panel ? "Close menu panel" : "Open menu panel"}
                   >
                     <span aria-hidden />
                   </button>
