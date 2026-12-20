@@ -3,7 +3,7 @@
   display: flex;
   min-width: 0;
   width: 100%;
-  align-self: start;
+  align-self: stretch;
   flex-direction: column;
   border: 1px solid var(--card-border, var(--line, #e7e5e4));
   border-radius: 1rem;
@@ -11,9 +11,8 @@
   color: var(--foreground, inherit);
 }
 .card:hover { border-color: var(--accent, currentColor); }
-@media (min-width: 640px) {
-  .card:not([data-open]) { aspect-ratio: 1 / 1; }
-}
+/* As tall as what is in it, level with the rest of its row. Opening one leaves its neighbours alone. */
+:global(*):has(> .card[data-open]) > .card:not([data-open]) { align-self: start; }
 .overlay { position: absolute; inset: 0; z-index: 0; border-radius: 1rem; }
 .body { position: relative; display: flex; flex: 1; flex-direction: column; padding: 1.25rem 1.25rem 0.75rem; pointer-events: none; }
 .body :is(a, button) { position: relative; z-index: 1; pointer-events: auto; }
@@ -36,9 +35,6 @@
 .card[data-open] .toggle svg { transform: rotate(180deg); }
 
 /* The other layouts have their own shapes. */
-:global(html[data-list-layout="list"]) .card,
-:global(html[data-list-layout="icons"]) .card,
-:global(html[data-list-layout="showcase"]) .card { aspect-ratio: auto; }
 :global(html[data-list-layout="list"]) .toggle,
 :global(html[data-list-layout="icons"]) .toggle,
 :global(html[data-list-layout="list"]) .foot,

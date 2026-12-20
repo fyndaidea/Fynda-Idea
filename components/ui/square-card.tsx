@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import styles from "./square-card.module.css";
 
-/** The one list card: square until "View more" opens the rest of it. */
+/** The one list card: compact until "View more" opens the rest of it. */
 export function SquareCard({
   href,
   label,
