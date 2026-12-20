@@ -21,7 +21,7 @@ export default async function FeaturedPage() {
         </div>
         <ListTools placeholder="Search ideas…" noun={["idea", "ideas"]}>
           {ideas.length ? (
-            <div data-list className="grid gap-3">
+            <div data-list className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {ideas.map((idea) => (
                 <CollectionIdeaRow key={idea.slug} idea={idea} />
               ))}

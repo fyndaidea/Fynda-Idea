@@ -6,7 +6,7 @@ import { useEffect, useSyncExternalStore } from "react";
 /** Layouts for every list marked `data-list`; the choice is kept per browser and styled in globals.css. */
 const OPTIONS = [
   { id: "showcase", label: "Showcase", icon: Rows3 },
-  { id: "cards", label: "Cards", icon: LayoutGrid },
+  { id: "cards", label: "Grid view", icon: LayoutGrid },
   { id: "list", label: "List", icon: List },
   { id: "icons", label: "Icon wall", icon: Shapes },
 ] as const;

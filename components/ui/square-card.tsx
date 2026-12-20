@@ -1,0 +1,69 @@
+"use client";
+
+import { ChevronDown } from "lucide-react";
+import Link from "next/link";
+import { useState, type ReactNode } from "react";
+import styles from "./square-card.module.css";
+
+/** The one list card: square until "View more" opens the rest of it. */
+export function SquareCard({
+  href,
+  label,
+  overlay,
+  logo,
+  title,
+  featured,
+  badges,
+  corner,
+  meta,
+  pill,
+  tagline,
+  foot,
+  more,
+}: {
+  href?: string;
+  label?: string;
+  /** A link of the page's own, in place of `href`. It is given the class that covers the card. */
+  overlay?: (className: string) => ReactNode;
+  logo?: ReactNode;
+  title: string;
+  featured?: boolean;
+  badges?: ReactNode;
+  corner?: ReactNode;
+  meta?: ReactNode;
+  pill?: ReactNode;
+  tagline?: string;
+  /** Shown whether or not the card is open. */
+  foot?: ReactNode;
+  /** Shown only when it is open. */
+  more?: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <article className={`${styles.card} square-card group`} data-open={open || undefined}>
+      {overlay ? overlay(styles.overlay) : href ? <Link href={href} className={styles.overlay} aria-label={label ?? `View ${title}`} /> : null}
+      <div className={styles.body}>
+        <div className={styles.head}>
+          {logo}
+          <div className={styles.titles}>
+            <div className={styles.titleRow}>
+              <h3 className={styles.title}>{title}</h3>
+              {featured ? <span className={styles.featured}>Featured</span> : null}
+              {badges}
+              {corner ? <span className={styles.corner}>{corner}</span> : null}
+            </div>
+            {meta ? <p className={styles.meta}>{meta}</p> : null}
+            {pill ? <span className={styles.pill}>{pill}</span> : null}
+          </div>
+        </div>
+        {tagline ? <p className={styles.tagline}>{tagline}</p> : null}
+        {open && more ? <div className={styles.more}>{more}</div> : null}
+        {foot ? <div className={styles.foot}>{foot}</div> : null}
+      </div>
+      <button type="button" className={`${styles.toggle} square-card-toggle`} aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? "View less" : "View more"}
+        <ChevronDown size={14} aria-hidden />
+      </button>
+    </article>
+  );
+}

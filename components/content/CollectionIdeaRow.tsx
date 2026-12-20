@@ -1,3 +1,4 @@
+import { SquareCard } from "@/components/ui/square-card";
 import { IdeaPreviewLink } from "@/components/directory/IdeaPreviewLink";
 
 export type CollectionIdeaRowData = {
@@ -18,32 +19,18 @@ export function CollectionIdeaRow({ idea }: { idea: CollectionIdeaRowData }) {
     .toUpperCase();
 
   return (
-    <IdeaPreviewLink
-      idea={idea}
-      className="group flex items-start gap-3 rounded-xl border border-[color:var(--card-border)] bg-[color:var(--card)] p-4 transition hover:border-[color:var(--foreground)]/15"
-    >
-      <div
-        className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-gradient-to-br from-[color:var(--accent)] to-[#e82b2b] text-[11px] font-bold text-white"
-        aria-hidden
-      >
-        {initials}
-      </div>
-      <div className="min-w-0">
-        <p className="inline-flex flex-wrap items-center gap-1.5 text-[14px] font-semibold text-[color:var(--foreground)] group-hover:text-[color:var(--accent)]">
-          <span className="min-w-0">{idea.title}</span>
-          {idea.featured ? (
-            <span className="rounded-md bg-[color:var(--accent)] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-              Featured
-            </span>
-          ) : null}
-        </p>
-        <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-[color:var(--muted)]">{idea.summary}</p>
-        {idea.categories && idea.categories.length > 0 ? (
-          <p className="mt-2 text-[12px] text-[color:var(--muted-2)]">
-            {idea.categories.slice(0, 2).join(" · ")}
-          </p>
-        ) : null}
-      </div>
-    </IdeaPreviewLink>
+    <SquareCard
+      overlay={(className) => <IdeaPreviewLink idea={idea} className={className}><span className="sr-only">{idea.title}</span></IdeaPreviewLink>}
+      logo={
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-gradient-to-br from-[color:var(--accent)] to-[#e82b2b] text-[11px] font-bold text-white" aria-hidden>
+          {initials}
+        </div>
+      }
+      title={idea.title}
+      featured={idea.featured}
+      meta={idea.categories?.slice(0, 2).join(" · ")}
+      tagline={idea.summary}
+      more={<IdeaPreviewLink idea={idea} className="text-sm font-semibold text-[color:var(--accent)] hover:underline">View full details</IdeaPreviewLink>}
+    />
   );
 }
