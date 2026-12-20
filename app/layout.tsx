@@ -1,3 +1,7 @@
+import { loadEntrySheet } from "@/app/actions/entry-sheet";
+import EntrySheetHost from "@/components/directory/EntrySheetHost";
+// Next only resolves the client components in an action's result when the route imports the action.
+import "@/app/actions/entry-sheet";
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
 import Script from "next/script";
@@ -80,6 +84,7 @@ export default function RootLayout({
           <Suspense fallback={<AppLoading />}>
             <SiteChrome>{children}</SiteChrome>
           </Suspense>
+          <EntrySheetHost load={loadEntrySheet} />
           <AppToaster />
         </Providers>
         <CustomSelects />
