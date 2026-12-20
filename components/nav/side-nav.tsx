@@ -135,7 +135,7 @@ const PANEL = "var(--card, var(--background, #fff))";
 const HEADER = "fynda-side-header";
 const PANEL_OPEN = "fynda-side-panel";
 const RAIL_WIDTH = "4.75rem";
-const PANEL_WIDTH = "14rem";
+const PANEL_WIDTH = RAIL_WIDTH;
 const OPEN_WIDTH = `calc(${RAIL_WIDTH} + ${PANEL_WIDTH})`;
 
 function mark(id: string, on: boolean) {
@@ -164,25 +164,24 @@ const CSS = `
 .side-nav-section-button:hover { color:var(--foreground, inherit); background:${PANEL}; }
 .side-nav-section-button[data-current] { color:var(--accent, inherit); }
 .side-nav-section-button[aria-expanded="true"] { background:${PANEL}; color:var(--accent, inherit); box-shadow:0 1px 4px rgba(0,0,0,.08); }
-.side-nav-panel { display:flex; width:${PANEL_WIDTH}; min-width:0; flex-shrink:0; flex-direction:column; border-left:1px solid ${LINE}; }
+.side-nav-panel { display:flex; width:${PANEL_WIDTH}; min-width:0; flex-shrink:0; flex-direction:column; align-items:center; border-left:1px solid ${LINE}; background:${HOVER}; }
 .side-nav:not([data-panel]) .side-nav-panel { display:none; }
 .side-nav-mark { display:flex; min-height:44px; flex-shrink:0; align-items:center; justify-content:center; margin-bottom:6px; }
 .side-nav-mark span:not(:has(svg, img)) { display:none; }
-.side-nav-brand { display:flex; min-height:56px; flex-shrink:0; align-items:center; justify-content:space-between; gap:8px; padding:0 10px 0 18px; border-bottom:1px solid ${LINE}; }
-.side-nav-title-small { min-width:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:${MUTED}; }
+.side-nav-brand { display:flex; min-height:56px; flex-shrink:0; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:12px 0 8px; }
+.side-nav-title-small { max-width:4.5rem; min-width:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:8.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:${MUTED}; }
 .side-nav-toggle { display:grid; width:32px; height:32px; flex-shrink:0; place-items:center; padding:0; border:0; border-radius:8px; background:transparent; color:${MUTED}; cursor:pointer; }
-.side-nav-toggle:hover { background:${HOVER}; color:var(--foreground, inherit); }
-.side-nav-scroll { min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; padding:6px 10px 24px; scrollbar-width:thin; scrollbar-color:${LINE} transparent; }
-.side-nav-link { position:relative; display:flex; align-items:center; gap:10px; margin:1px 0; padding:5px 8px; border-radius:10px; font-size:13.5px; font-weight:500; text-decoration:none; color:inherit; transition:background .15s, color .15s; }
-.side-nav-icon { display:grid; width:28px; height:28px; flex-shrink:0; place-items:center; border-radius:8px; color:${MUTED}; background:${HOVER}; transition:transform .2s ${EASE}, color .15s, background .15s; }
-.side-nav-text { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.side-nav-link:hover { background:${HOVER}; }
-.side-nav-link:hover .side-nav-icon { color:var(--foreground, inherit); transform:scale(1.08); }
-.side-nav-link[aria-current="page"] { background:var(--accent-muted, ${HOVER}); color:var(--accent, inherit); font-weight:650; }
-.side-nav-link[aria-current="page"] .side-nav-icon { background:var(--accent, #555); color:#fff; }
+.side-nav-toggle:hover { background:${PANEL}; color:var(--foreground, inherit); }
+.side-nav-scroll { width:100%; min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; padding:0 0 24px; scrollbar-width:none; }
+.side-nav-section:not([hidden]) { display:flex; flex-direction:column; align-items:center; gap:4px; }
+.side-nav-link { display:flex; width:4rem; flex-shrink:0; flex-direction:column; align-items:center; gap:4px; padding:8px 2px; border-radius:12px; color:${MUTED}; font-size:10px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; transition:background .15s, color .15s; }
+.side-nav-text { max-width:100%; overflow:hidden; overflow-wrap:break-word; }
+.side-nav-link:hover { color:var(--foreground, inherit); background:${PANEL}; }
+.side-nav-link[aria-current="page"] { background:${PANEL}; color:var(--accent, inherit); box-shadow:0 1px 4px rgba(0,0,0,.08); }
 .side-nav-tip { position:fixed; left:calc(${OPEN_WIDTH} + 8px); z-index:56; display:flex; width:15rem; gap:10px; padding:12px; transform:translateY(-50%); border:1px solid ${LINE}; border-radius:12px; background:${PANEL}; color:var(--foreground, #111); box-shadow:0 10px 30px -12px rgba(0,0,0,.28); text-align:left; pointer-events:none; animation:side-nav-tip-in .16s ${EASE} .12s both; }
 .side-nav-tip[data-rail] { left:calc(${RAIL_WIDTH} + 8px); }
 .side-nav-tip[data-rail] .side-nav-tip-text { max-width:11rem; }
+.side-nav-tip .side-nav-icon { display:grid; width:28px; height:28px; flex-shrink:0; place-items:center; border-radius:8px; }
 .side-nav-tip::before { content:""; position:absolute; top:calc(50% + var(--arrow, 0px)); left:-6px; width:10px; height:10px; margin-top:-5px; transform:rotate(45deg); border-bottom:1px solid ${LINE}; border-left:1px solid ${LINE}; background:${PANEL}; }
 .side-nav-tip .side-nav-icon { color:var(--accent, inherit); background:var(--accent-muted, ${HOVER}); }
 .side-nav-tip-title { display:block; font-size:13px; font-weight:650; line-height:1.3; }
@@ -402,7 +401,7 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                               className="side-nav-link"
                               {...tipProps({ label: link.label, detail: link.description ?? DETAILS[segmentOf(link.href)], Icon })}
                             >
-                              <span className="side-nav-icon"><Icon size={15} aria-hidden /></span>
+                              <Icon size={17} aria-hidden />
                               <span className="side-nav-text">{link.label}</span>
                             </Link>
                           );
