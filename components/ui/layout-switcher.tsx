@@ -5,8 +5,8 @@ import { useEffect, useSyncExternalStore } from "react";
 
 /** Layouts for every list marked `data-list`; the choice is kept per browser and styled in globals.css. */
 const OPTIONS = [
-  { id: "showcase", label: "Showcase", icon: Rows3 },
   { id: "cards", label: "Grid view", icon: LayoutGrid },
+  { id: "showcase", label: "Showcase", icon: Rows3 },
   { id: "list", label: "List", icon: List },
   { id: "icons", label: "Icon wall", icon: Shapes },
 ] as const;
@@ -26,18 +26,16 @@ function subscribe(listener: () => void) {
   return () => window.removeEventListener(CHANGED, listener);
 }
 
-/** The layout the visitor picked, or "" before they pick one. */
+/** The layout the visitor picked; Grid view until they pick one. */
 export function useListLayout() {
-  return useSyncExternalStore(subscribe, read, () => "");
+  return useSyncExternalStore(subscribe, read, () => "") || "cards";
 }
 
-export function LayoutSwitcher({ table = false }: { table?: boolean }) {
-  // "" until the visitor picks one: each page then shows its own layout.
-  const picked = useSyncExternalStore(subscribe, read, () => "");
-  const value = picked || (table ? "list" : "cards");
+export function LayoutSwitcher() {
+  const value = useListLayout();
   useEffect(() => {
-    if (picked) document.documentElement.dataset.listLayout = picked;
-  }, [picked]);
+    document.documentElement.dataset.listLayout = value;
+  }, [value]);
   return (
     <div role="radiogroup" aria-label="Layout" className="flex gap-1 rounded-full border border-[color:var(--card-border)] bg-[color:var(--card)] p-1">
       {OPTIONS.map(({ id, label, icon: Icon }) => (

@@ -104,7 +104,7 @@ export function DirectoryToolbar({
           </FilterPopover>
         </div>
         <div data-toolbar-actions className="ml-auto flex items-center gap-2 empty:hidden md:ml-0" />
-        <div className="ml-auto shrink-0 md:ml-0">{view ?? <LayoutSwitcher table={list.table} />}</div>
+        <div className="ml-auto shrink-0 md:ml-0">{view ?? <LayoutSwitcher />}</div>
       </div>
       <p aria-live="polite" className="min-h-[1.25rem] px-4 text-left text-[12.5px] tabular-nums text-[color:var(--muted-foreground,var(--muted))]">
         {counted}
