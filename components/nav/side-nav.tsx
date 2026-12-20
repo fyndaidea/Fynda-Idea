@@ -163,6 +163,7 @@ const CSS = `
 .side-nav-direct span { white-space:normal; }
 .side-nav-section-button:hover { color:var(--foreground, inherit); background:${PANEL}; }
 .side-nav-section-button[data-current] { color:var(--accent, inherit); }
+.side-nav-section-button.side-nav-direct[data-current] { background:${PANEL}; box-shadow:0 1px 4px rgba(0,0,0,.08); }
 /* Open only shows whose links the panel lists; red is kept for the section holding the current page. */
 .side-nav-section-button[aria-expanded="true"] { background:${PANEL}; color:var(--foreground, inherit); box-shadow:0 1px 4px rgba(0,0,0,.08); }
 .side-nav-section-button[aria-expanded="true"][data-current] { color:var(--accent, inherit); }
