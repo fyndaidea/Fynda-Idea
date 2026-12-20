@@ -286,7 +286,12 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
   const [pick, setPick] = useState<{ path: string; index: number } | null>(null);
   // "More" is not a section: its links sit on the rail themselves.
   const groups = sections.filter((section) => section.links.length && section.label !== "More");
-  const direct = sections.find((section) => section.label === "More")?.links ?? [];
+  const more = sections.find((section) => section.label === "More")?.links ?? [];
+  // Every app gets a Home at the top of the rail, whether or not its own menu lists one.
+  const hasHome = sections.some((section) => section.links.some((link) => link.href === "/"));
+  const direct = hasHome ? more : [{ href: "/", label: "Home", active: pathname === "/" }, ...more];
+  const home = direct.filter((link) => link.href === "/");
+  const rest = direct.filter((link) => link.href !== "/");
   const current = groups.findIndex((section) => section.links.some((link) => link.active));
   // A pick is for the page it was made on, so the panel follows the next page.
   const onRail = current < 0 && direct.some((link) => link.active);
@@ -314,6 +319,27 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
       if (tabbing) showTip(content)(event);
     }, onBlur: hideTip });
 
+  const renderDirect = (link: SideLink) => {
+    const Icon = iconFor(link.href);
+    return (
+      <Link
+        key={`${link.href} ${link.label}`}
+        href={link.href}
+        onClick={(event) => {
+          hideTip();
+          link.onClick?.(event);
+        }}
+        aria-current={link.active ? "page" : undefined}
+        data-current={link.active || undefined}
+        className="side-nav-section-button side-nav-direct"
+        {...tipProps({ label: link.label, detail: link.description ?? DETAILS[segmentOf(link.href)], Icon, rail: true })}
+      >
+        <Icon size={17} aria-hidden />
+        <span>{link.label}</span>
+      </Link>
+    );
+  };
+
   return (
     <>
       <style>{CSS}</style>
@@ -326,6 +352,7 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                 <div className="side-nav-rail">
                   {/* The logo's mark alone: the rail has no room for the name. */}
                   <div className="side-nav-mark">{brand}</div>
+                  {home.map(renderDirect)}
                   {groups.map((section, index) => {
                     const name = section.label ?? "Menu";
                     const Icon = SECTION_ICONS[name] ?? iconFor(section.links[0]!.href);
@@ -350,26 +377,7 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                       </button>
                     );
                   })}
-                  {direct.map((link) => {
-                    const Icon = iconFor(link.href);
-                    return (
-                      <Link
-                        key={`${link.href} ${link.label}`}
-                        href={link.href}
-                        onClick={(event) => {
-                          hideTip();
-                          link.onClick?.(event);
-                        }}
-                        aria-current={link.active ? "page" : undefined}
-                        data-current={link.active || undefined}
-                        className="side-nav-section-button side-nav-direct"
-                        {...tipProps({ label: link.label, detail: link.description ?? DETAILS[segmentOf(link.href)], Icon, rail: true })}
-                      >
-                        <Icon size={17} aria-hidden />
-                        <span>{link.label}</span>
-                      </Link>
-                    );
-                  })}
+                  {rest.map(renderDirect)}
                   {groups.length ? (
                   <button
                     type="button"
