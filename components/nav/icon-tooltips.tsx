@@ -40,7 +40,8 @@ export function IconTooltips() {
       if (element === target) return;
       hide();
       const label = element.dataset.tip || element.getAttribute("aria-label") || element.getAttribute("title") || (element.getAttribute("href") === "/" ? "Home" : null);
-      if (!label || showsText(element)) return;
+      // A whole card that is one link also has a name but no text of its own: it is not an icon.
+      if (!label || element.offsetWidth > 96 || element.offsetHeight > 96 || showsText(element)) return;
       target = element;
       title = element.getAttribute("title");
       if (title !== null) element.removeAttribute("title");
