@@ -75,7 +75,7 @@ export default function SiteHeader({ navVisibility }: { navVisibility: SiteNavVi
     return () => window.removeEventListener("keydown", onKey);
   }, [mobileOpen]);
 
-  const sections: SideSection[] = [{ links: navEntries.map((e) => ({ href: e.href, label: e.label, active: e.match(pathname) })) }];
+  const sections: SideSection[] = [{ label: "More", links: navEntries.map((e) => ({ href: e.href, label: e.label, active: e.match(pathname) })) }];
   return (
     <header
       className="z-50 shrink-0 border-b border-[color:var(--card-border)] bg-[color:var(--background)]/92 backdrop-blur-md"

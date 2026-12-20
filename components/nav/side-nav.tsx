@@ -370,6 +370,7 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                       </Link>
                     );
                   })}
+                  {groups.length ? (
                   <button
                     type="button"
                     className="side-nav-line"
@@ -384,6 +385,7 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                   >
                     <span aria-hidden />
                   </button>
+                  ) : null}
                 </div>
                 <div className="side-nav-panel">
                   <nav className="side-nav-scroll" aria-label="Sidebar" onScroll={hideTip}>
