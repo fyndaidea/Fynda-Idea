@@ -15,6 +15,7 @@ export function SquareCard({
   featured,
   badges,
   corner,
+  actions,
   updated,
   meta,
   pill,
@@ -31,6 +32,8 @@ export function SquareCard({
   featured?: boolean;
   badges?: ReactNode;
   corner?: ReactNode;
+  /** Icon buttons at the top right. */
+  actions?: ReactNode;
   /** When it last changed; on its own line under the title. */
   updated?: string;
   meta?: ReactNode;
@@ -45,7 +48,8 @@ export function SquareCard({
   return (
     <article className={`${styles.card} square-card group`} data-open={open || undefined}>
       {overlay ? overlay(styles.overlay) : href ? <Link href={href} className={styles.overlay} aria-label={label ?? `View ${title}`} /> : null}
-      <div className={styles.body}>
+      <div className={styles.body} data-actions={actions ? true : undefined}>
+        {actions ? <div className={styles.actions}>{actions}</div> : null}
         <div className={styles.head}>
           {logo}
           <div className={styles.titles}>
