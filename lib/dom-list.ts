@@ -55,6 +55,8 @@ export function useDomList(
       return;
     }
     const table = list.tagName === "TBODY";
+    // A list laid out as rows starts on the List button, not Cards.
+    const rows = table || !list.classList.contains("grid");
     if (table) list.closest("table")?.setAttribute("data-table", "");
     const items = [...list.children] as HTMLElement[];
     const name = (item: HTMLElement) => (item.querySelector("h2, h3, h4, a") ?? item).textContent?.trim() ?? "";
@@ -75,7 +77,7 @@ export function useDomList(
     }
 
     const total = items.length;
-    setState((old) => (old.shown === shown && old.total === total && old.table === table ? old : { shown, total, table }));
+    setState((old) => (old.shown === shown && old.total === total && old.table === rows ? old : { shown, total, table: rows }));
   });
 
   return state;
