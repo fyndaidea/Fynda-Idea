@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import {
   ArrowDownRight, ArrowUpRight, BarChart3, BookOpen, Briefcase, Building2, CalendarDays, 
   Circle, CircleDollarSign, Cpu, Factory, FlaskConical, Globe, Hammer, Heart, Home, KeyRound, Landmark, Layers,
-  LayoutDashboard, LayoutGrid, Library, Lightbulb, Mail, Megaphone, MessagesSquare, Newspaper, Package, Palette, PanelLeft, PanelLeftClose, PanelTop, PieChart, Plug,
+  LayoutDashboard, LayoutGrid, Library, Lightbulb, Mail, Megaphone, MessagesSquare, Newspaper, Package, Palette, PanelLeft, PanelTop, PieChart, Plug,
   Search, Share2, Shapes, ShoppingBag, Sparkles, Star, Swords, Target, Trash2, TrendingUp, Trophy, UserRound, Users, Wrench,
   type LucideIcon,
 } from "lucide-react";
@@ -168,11 +168,10 @@ const CSS = `
 .side-nav:not([data-panel]) .side-nav-panel { display:none; }
 .side-nav-mark { display:flex; min-height:44px; flex-shrink:0; align-items:center; justify-content:center; margin-bottom:6px; }
 .side-nav-mark span:not(:has(svg, img)) { display:none; }
-.side-nav-brand { display:flex; min-height:56px; flex-shrink:0; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:12px 0 8px; }
-.side-nav-title-small { max-width:4.5rem; min-width:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:8.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:${MUTED}; }
-.side-nav-toggle { display:grid; width:32px; height:32px; flex-shrink:0; place-items:center; padding:0; border:0; border-radius:8px; background:transparent; color:${MUTED}; cursor:pointer; }
-.side-nav-toggle:hover { background:${PANEL}; color:var(--foreground, inherit); }
-.side-nav-scroll { width:100%; min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; padding:0 0 24px; scrollbar-width:none; }
+.side-nav-line { display:flex; width:4rem; height:22px; flex-shrink:0; align-items:center; justify-content:center; margin-top:auto; padding:0; border:0; border-radius:8px; background:transparent; cursor:pointer; }
+.side-nav-line span { width:28px; height:3px; border-radius:99px; background:${LINE}; transition:width .2s ${EASE}, background .15s; }
+.side-nav-line:hover span { width:40px; background:${MUTED}; }
+.side-nav-scroll { width:100%; min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; padding:66px 0 24px; scrollbar-width:none; }
 .side-nav-section:not([hidden]) { display:flex; flex-direction:column; align-items:center; gap:4px; }
 .side-nav-link { display:flex; width:4rem; flex-shrink:0; flex-direction:column; align-items:center; gap:4px; padding:8px 2px; border-radius:12px; color:${MUTED}; font-size:10px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; transition:background .15s, color .15s; }
 .side-nav-text { max-width:100%; overflow:hidden; overflow-wrap:break-word; }
@@ -366,23 +365,21 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                       </Link>
                     );
                   })}
+                  <button
+                    type="button"
+                    className="side-nav-line"
+                    onClick={() => {
+                      hideTip();
+                      setCollapsed(!collapsed);
+                    }}
+                    aria-expanded={!collapsed}
+                    aria-label={collapsed ? "Open menu panel" : "Close menu panel"}
+                    title={collapsed ? "Open menu panel" : "Close menu panel"}
+                  >
+                    <span aria-hidden />
+                  </button>
                 </div>
                 <div className="side-nav-panel">
-                  <div className="side-nav-brand">
-                    <p className="side-nav-title-small">{groups[shown]?.label ?? "Menu"}</p>
-                    <button
-                      type="button"
-                      className="side-nav-toggle"
-                      onClick={() => {
-                        hideTip();
-                        setCollapsed(true);
-                      }}
-                      aria-label="Close menu panel"
-                      title="Close menu panel"
-                    >
-                      <PanelLeftClose size={17} aria-hidden />
-                    </button>
-                  </div>
                   <nav className="side-nav-scroll" aria-label="Sidebar" onScroll={hideTip}>
                     {/* Every section stays in the page so its links can name the page in the header. */}
                     {groups.map((section, index) => (
