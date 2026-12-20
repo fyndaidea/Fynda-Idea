@@ -22,11 +22,16 @@
 .title { margin: 0; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
 .featured { border-radius: 0.375rem; background: var(--accent, #e82b2b); padding: 0.125rem 0.375rem; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
 .corner { margin-left: auto; font-size: 11px; opacity: 0.6; }
-.body[data-actions] { padding-top: 2.25rem; }
-.actions { position: absolute; top: 0.375rem; right: 0.5rem; display: flex; align-items: center; }
-.actions :is(a, button) { display: inline-flex; width: 1.75rem !important; height: 1.75rem !important; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 0.5rem; background: transparent; color: var(--muted-foreground, var(--muted, inherit)); cursor: pointer; }
-.actions :is(a, button):hover { background: var(--card-muted, rgba(127, 127, 127, 0.12)); color: var(--foreground, inherit); }
-.actions svg { width: 0.9rem; height: 0.9rem; }
+.body[data-actions] .titleRow { padding-right: 2rem; }
+.menu { position: absolute; top: 1.05rem; right: 0.75rem; z-index: 2; }
+.body .dots { display: inline-flex; width: 1.75rem; height: 1.75rem; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 0.5rem; background: transparent; color: var(--muted-foreground, var(--muted, inherit)); cursor: pointer; }
+.body .dots:hover, .menu[data-menu-open] .dots { background: var(--card-muted, rgba(127, 127, 127, 0.12)); color: var(--foreground, inherit); }
+.items { position: absolute; top: calc(100% + 0.25rem); right: 0; display: flex; min-width: 11rem; flex-direction: column; padding: 0.25rem; border: 1px solid var(--card-border, var(--line, #e7e5e4)); border-radius: 0.75rem; background: var(--card, var(--background, #fff)); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.3); pointer-events: auto; }
+.items[hidden] { display: none; }
+.items :is(a, button) { display: flex !important; width: 100% !important; height: auto !important; align-items: center; justify-content: flex-start !important; gap: 0.625rem; padding: 0.5rem 0.625rem; border: 0; border-radius: 0.5rem; background: transparent; color: var(--foreground, inherit) !important; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; }
+.items :is(a, button):hover { background: var(--card-muted, rgba(127, 127, 127, 0.12)); }
+.items svg { width: 0.95rem; height: 0.95rem; flex-shrink: 0; opacity: 0.7; }
+.card:has(.menu[data-menu-open]) { z-index: 5; }
 .updated { margin: 0.125rem 0 0; font-size: 11px; opacity: 0.6; }
 .meta, .tagline { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--muted-foreground, var(--muted, inherit)); }
 .meta { margin: 0.375rem 0 0; font-size: 12px; line-height: 1.25rem; }
@@ -47,6 +52,5 @@
 :global(html[data-list-layout="icons"]) .tagline,
 :global(html[data-list-layout="icons"]) .meta { display: none; }
 :global(html[data-list-layout="icons"]) .corner,
-:global(html[data-list-layout="icons"]) .actions { display: none; }
-:global(html[data-list-layout="icons"]) .body[data-actions] { padding-top: 1.25rem; }
+:global(html[data-list-layout="icons"]) .menu { display: none; }
 :global(html[data-list-layout="icons"]) .updated { display: none; }

@@ -1,9 +1,41 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, MoreHorizontal } from "lucide-react";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./square-card.module.css";
+
+/** Three dots that open the card's actions; a click elsewhere, Escape or a choice closes it. */
+function CardMenu({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  return (
+    <div ref={ref} className={styles.menu} data-menu-open={open || undefined}>
+      <button type="button" className={styles.dots} aria-label={`Actions for ${title}`} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <MoreHorizontal size={16} aria-hidden />
+      </button>
+      {/* Stays in the page while closed, so a share can finish after the click that closes it. */}
+      <div className={styles.items} hidden={!open} onClick={() => setOpen(false)}>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 /** The one list card: compact until "View more" opens the rest of it. */
 export function SquareCard({
@@ -32,7 +64,7 @@ export function SquareCard({
   featured?: boolean;
   badges?: ReactNode;
   corner?: ReactNode;
-  /** Icon buttons at the top right. */
+  /** Buttons and links for the three-dot menu on the title row. */
   actions?: ReactNode;
   /** When it last changed; on its own line under the title. */
   updated?: string;
@@ -49,7 +81,7 @@ export function SquareCard({
     <article className={`${styles.card} square-card group`} data-open={open || undefined}>
       {overlay ? overlay(styles.overlay) : href ? <Link href={href} className={styles.overlay} aria-label={label ?? `View ${title}`} /> : null}
       <div className={styles.body} data-actions={actions ? true : undefined}>
-        {actions ? <div className={styles.actions}>{actions}</div> : null}
+        {actions ? <CardMenu title={title}>{actions}</CardMenu> : null}
         <div className={styles.head}>
           {logo}
           <div className={styles.titles}>
