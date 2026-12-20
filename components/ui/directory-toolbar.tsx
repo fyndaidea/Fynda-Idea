@@ -22,6 +22,9 @@ export function DirectoryToolbar({
   filters,
   view,
   count,
+  shown,
+  total,
+  suffix,
   noun = ["item", "items"],
 }: {
   search: string;
@@ -35,7 +38,13 @@ export function DirectoryToolbar({
   /** `count` is how many filters are narrowing the results. */
   filters?: { count: number; onClear: () => void; children: ReactNode };
   view?: ReactNode;
+  /** A ready-made line, for when a number is not what belongs here. */
   count?: string;
+  /** How many match, where the page knows and the list on screen is only part of them. */
+  shown?: number;
+  total?: number;
+  /** Added after the count. */
+  suffix?: string;
   noun?: [string, string];
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -58,7 +67,18 @@ export function DirectoryToolbar({
       </FilterSelect>
     ),
   };
-  const counted = count ?? (list.shown === null ? "" : `${list.shown.toLocaleString("en-US")} ${list.shown === 1 ? noun[0] : noun[1]}`);
+  const matched = shown ?? (count === undefined ? list.shown : undefined);
+  const known = total ?? (shown === undefined ? list.total : undefined);
+  // Where only the matches are known, the last unfiltered number is the total.
+  const narrowed = Boolean(search.trim()) || filtering.count > 0;
+  const [seen, setSeen] = useState<number | undefined>(undefined);
+  if (!narrowed && matched !== undefined && matched !== seen) setSeen(matched);
+  const all = known ?? seen;
+  const format = (value: number) => value.toLocaleString("en-US");
+  const counted =
+    matched === undefined
+      ? count
+      : `${all !== undefined && narrowed && matched < all ? `${format(matched)}/${format(all)}` : format(matched)} ${(all ?? matched) === 1 ? noun[0] : noun[1]}${suffix ? ` · ${suffix}` : ""}`;
 
   return (
     <div ref={root} data-toolbar className="space-y-2">
@@ -83,6 +103,7 @@ export function DirectoryToolbar({
             {filtering.children}
           </FilterPopover>
         </div>
+        <div data-toolbar-actions className="ml-auto flex items-center gap-2 empty:hidden md:ml-0" />
         <div className="ml-auto shrink-0 md:ml-0">{view ?? <LayoutSwitcher table={list.table} />}</div>
       </div>
       <p aria-live="polite" className="min-h-[1.25rem] px-4 text-left text-[12.5px] tabular-nums text-[color:var(--muted-foreground,var(--muted))]">

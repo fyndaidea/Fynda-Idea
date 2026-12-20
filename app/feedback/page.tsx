@@ -1,5 +1,6 @@
 "use client";
 
+import { ToolbarAction } from "@/components/ui/toolbar-action";
 import { FilterSelect } from "@/components/ui/directory-controls";
 import { DirectoryToolbar } from "@/components/ui/directory-toolbar";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -8,8 +9,6 @@ import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
-  btnPrimaryClass,
-  btnSecondaryClass,
   inputClass,
   labelClass,
   pageDescClass,
@@ -222,14 +221,8 @@ export default function FeedbackPage() {
             Request features, vote on what matters, and follow the Fynda Idea roadmap.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href="/" className={btnSecondaryClass}>
-            Back home
-          </Link>
-          <button type="button" onClick={() => setShowNew(true)} className={btnPrimaryClass}>
-            New feedback
-          </button>
-        </div>
+        <ToolbarAction label="Back home" icon="home" href="/" />
+        <ToolbarAction label="New feedback" icon="add" onClick={() => setShowNew(true)} />
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2">
@@ -290,7 +283,7 @@ export default function FeedbackPage() {
                 </FilterSelect>
               ),
             }}
-            count={`${posts.length} posts`}
+            shown={posts.length} noun={["post", "posts"]}
           />
 
           <div data-list={posts.length ? true : undefined} className="mt-4 space-y-3">

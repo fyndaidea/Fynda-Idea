@@ -73,7 +73,8 @@ export function IdeasToolbar({ options, total, signedIn, fullscreen, onToggleFul
           </button>
         </div>
       }
-      count={`${total.toLocaleString("en-US")} ${total === 1 ? "idea" : "ideas"}`}
+      shown={total}
+      noun={["idea", "ideas"]}
     />
   );
 }

@@ -27,7 +27,7 @@ export default function Catalog({ products }: { products: PublicProduct[] }) {
     <>
       <div className="store-toolbar"><DirectoryToolbar search={search} onSearch={setSearch} placeholder="Search digital products…"
         filters={{ count: category ? 1 : 0, onClear: () => setCategory(''), children: <FilterSelect label="Category" value={category} active={Boolean(category)} onChange={setCategory}><option value="">All categories</option>{categories.map((item) => <option key={item}>{item}</option>)}</FilterSelect> }}
-        count={`${visible.length} ${visible.length === 1 ? 'product' : 'products'}`} /></div>
+        shown={visible.length} total={products.length} noun={['product', 'products']} /></div>
       {featured ? (
         <Link className="store-feature" href={`/store/${featured.slug}`}>
           <ProductCover product={featured} index={0} />

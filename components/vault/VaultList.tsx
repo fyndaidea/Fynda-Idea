@@ -1,10 +1,11 @@
 "use client";
 
+import { ListTools } from "@/components/ui/list-tools";
+import { ToolbarAction } from "@/components/ui/toolbar-action";
 import { EmptyState } from "@/components/ui/empty-state";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { VAULT_PLURAL } from "@/lib/vault/config";
 import type { VaultSummary } from "@/lib/vault/types";
 import { api, card, field, muted, primary, secondary, send, SignedIn } from "./shared";
 
@@ -15,6 +16,7 @@ function Projects() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -41,15 +43,15 @@ function Projects() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
       <h1 className="text-2xl font-bold tracking-tight">Venture Vault</h1>
-      <h2 className="mt-4 text-base font-semibold">My {VAULT_PLURAL}</h2>
-      <p className={`mt-0.5 text-sm ${muted}`}>Ideas, tasks, files and numbers in one private place.</p>
-
-      <form onSubmit={create} className="mt-4 flex max-w-xl gap-2">
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="Name your new project" aria-label="Project name" className={field} />
-        <button type="submit" disabled={busy || !name.trim()} className={primary}>
-          New project
-        </button>
-      </form>
+      {projects?.length ? <ToolbarAction label={adding ? "Close" : "New project"} icon={adding ? "close" : "add"} pressed={adding} onClick={() => setAdding(!adding)} /> : null}
+      {adding || projects?.length === 0 ? (
+        <form onSubmit={create} className="mt-4 flex max-w-xl gap-2">
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="Name your new project" aria-label="Project name" autoFocus={adding} className={field} />
+          <button type="submit" disabled={busy || !name.trim()} className={primary}>
+            New project
+          </button>
+        </form>
+      ) : null}
       {error ? (
         <p role="alert" className="mt-3 text-sm">
           {error}{" "}
@@ -70,23 +72,25 @@ function Projects() {
         </div>
       ) : null}
       {projects?.length ? (
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {projects.map((p) => (
-            <li key={p.id}>
-              <Link href={`/vault/${p.id}`} className={`${card} block h-full p-4 hover:border-[color:var(--foreground)]`}>
-                <p className={`text-[11px] font-semibold uppercase tracking-wide ${muted}`}>{p.stage}</p>
-                <p className="mt-1 truncate text-[15px] font-semibold">{p.name}</p>
-                <p className={`mt-1 line-clamp-2 min-h-10 text-[13px] leading-5 ${muted}`}>{p.description || "No description yet."}</p>
-                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[color:var(--card-border)]">
-                  <div className="h-full bg-[color:var(--foreground)]" style={{ width: `${p.tasks ? (p.done / p.tasks) * 100 : 0}%` }} />
-                </div>
-                <p className={`mt-2 text-[12px] ${muted}`}>
-                  {p.done}/{p.tasks} tasks · {p.files} {p.files === 1 ? "file" : "files"}
-                </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <ListTools placeholder="Search projects…" noun={["project", "projects"]}>
+          <ul data-list className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {projects.map((p) => (
+              <li key={p.id}>
+                <Link href={`/vault/${p.id}`} className={`${card} block h-full p-4 hover:border-[color:var(--foreground)]`}>
+                  <p className={`text-[11px] font-semibold uppercase tracking-wide ${muted}`}>{p.stage}</p>
+                  <p className="mt-1 truncate text-[15px] font-semibold">{p.name}</p>
+                  <p className={`mt-1 line-clamp-2 min-h-10 text-[13px] leading-5 ${muted}`}>{p.description || "No description yet."}</p>
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[color:var(--card-border)]">
+                    <div className="h-full bg-[color:var(--foreground)]" style={{ width: `${p.tasks ? (p.done / p.tasks) * 100 : 0}%` }} />
+                  </div>
+                  <p className={`mt-2 text-[12px] ${muted}`}>
+                    {p.done}/{p.tasks} tasks · {p.files} {p.files === 1 ? "file" : "files"}
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </ListTools>
       ) : null}
     </div>
   );

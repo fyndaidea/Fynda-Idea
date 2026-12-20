@@ -32,7 +32,7 @@ export function useDomList(
   { sort, matches }: { sort: string | null; matches: (name: string, text: string) => boolean }
 ) {
   const [, setChanges] = useState(0);
-  const [state, setState] = useState<{ shown: number | null; table: boolean }>({ shown: null, table: false });
+  const [state, setState] = useState<{ shown: number; total: number; table: boolean }>({ shown: 0, total: 0, table: false });
 
   // Lists that load or change after the toolbar are picked up too.
   useEffect(() => {
@@ -50,7 +50,10 @@ export function useDomList(
 
   useEffect(() => {
     const list = toolbar.current ? findList(toolbar.current) : null;
-    if (!list) return;
+    if (!list) {
+      setState((old) => (old.total ? { shown: 0, total: 0, table: false } : old));
+      return;
+    }
     const table = list.tagName === "TBODY";
     if (table) list.closest("table")?.setAttribute("data-table", "");
     const items = [...list.children] as HTMLElement[];
@@ -71,7 +74,8 @@ export function useDomList(
       if (sorted.some((item, index) => item !== items[index])) list.append(...sorted);
     }
 
-    setState((old) => (old.shown === shown && old.table === table ? old : { shown, table }));
+    const total = items.length;
+    setState((old) => (old.shown === shown && old.total === total && old.table === table ? old : { shown, total, table }));
   });
 
   return state;

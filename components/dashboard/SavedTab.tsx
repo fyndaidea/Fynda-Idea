@@ -27,7 +27,7 @@ export function SavedTab() {
       <section className={`${panelClass} p-5 sm:p-8`}>
         <p className="dash-kicker">In focus</p>
         <h2 className="mb-4 mt-1 text-2xl font-bold tracking-tight">Saved ideas</h2>
-        <DirectoryToolbar search={query} onSearch={setQuery} placeholder="Search saved ideas" />
+        <DirectoryToolbar search={query} onSearch={setQuery} placeholder="Search saved ideas" shown={items.length} noun={["item", "items"]} />
 
         {items.length === 0 ? (
           <EmptyState>
