@@ -171,7 +171,7 @@ const CSS = `
 .side-nav-line { display:flex; width:4rem; height:22px; flex-shrink:0; align-items:center; justify-content:center; margin-top:auto; padding:0; border:0; border-radius:8px; background:transparent; cursor:pointer; }
 .side-nav-line span { width:28px; height:3px; border-radius:99px; background:${LINE}; transition:width .2s ${EASE}, background .15s; }
 .side-nav-line:hover span { width:40px; background:${MUTED}; }
-.side-nav-scroll { width:100%; min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; padding:66px 0 24px; scrollbar-width:none; }
+.side-nav-scroll { width:100%; min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; padding:12px 0 24px; scrollbar-width:none; }
 .side-nav-section:not([hidden]) { display:flex; flex-direction:column; align-items:center; gap:4px; }
 .side-nav-link { display:flex; width:4rem; flex-shrink:0; flex-direction:column; align-items:center; gap:4px; padding:8px 2px; border-radius:12px; color:${MUTED}; font-size:10px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; transition:background .15s, color .15s; }
 .side-nav-text { max-width:100%; overflow:hidden; overflow-wrap:break-word; }
