@@ -4,7 +4,7 @@ import { opensInDialog } from "@/lib/dialog-preference";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { ShimmerBlock } from "@/components/ui/Shimmer";
-import { closeEntrySheet, openEntrySheet, popEntrySheet, useEntrySheetStack } from "@/lib/entry-sheet-controller";
+import { closeEntrySheet, openEntrySheet, popEntrySheet, restoreEntrySheet, useEntrySheetStack } from "@/lib/entry-sheet-controller";
 import { entrySheetKeyFromHref } from "@/lib/entry-sheet-kinds";
 import EntrySheet from "./EntrySheet";
 
@@ -45,6 +45,7 @@ type Loaded = { key: string; node: ReactNode; version?: number };
 /** The slide-in profile sheet, mounted once in the root layout. */
 export default function EntrySheetHost({ load }: { load: (key: string) => Promise<ReactNode> }) {
   const stack = useEntrySheetStack();
+  useEffect(restoreEntrySheet, []);
   const key = stack[stack.length - 1] ?? null;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [attempt, setAttempt] = useState(0);

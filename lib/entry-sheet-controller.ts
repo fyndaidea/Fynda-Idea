@@ -1,4 +1,5 @@
 import { opensInDialog } from "@/lib/dialog-preference";
+import { forget, recall, remember } from "@/lib/reload-memory";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -10,6 +11,8 @@ const listeners = new Set<() => void>();
 
 function set(next: readonly string[]) {
   stack = next;
+  if (next.length) remember("entry-sheet", next);
+  else forget("entry-sheet");
   listeners.forEach((listener) => listener());
 }
 
@@ -22,6 +25,12 @@ export function openEntrySheet(key: string) {
 /** Back to the previous entry in the sheet. */
 export function popEntrySheet() {
   set(stack.slice(0, -1));
+}
+
+/** Reopens what was showing when the page was refreshed. */
+export function restoreEntrySheet() {
+  const saved = recall<string[]>("entry-sheet");
+  if (saved?.length && !stack.length && opensInDialog()) set(saved);
 }
 
 export function closeEntrySheet() {
