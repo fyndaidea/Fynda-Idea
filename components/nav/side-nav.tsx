@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
-  ArrowDownRight, ArrowUpRight, BarChart3, BookOpen, Briefcase, Building2, CalendarDays, 
+  ArrowDownRight, ArrowUpRight, BarChart3, BookOpen, Bookmark, Briefcase, Building2, CalendarDays, 
   Circle, CircleDollarSign, Cpu, Factory, FlaskConical, Globe, Hammer, Heart, Home, KeyRound, Landmark, Layers,
   LayoutDashboard, LayoutGrid, Library, Lightbulb, Mail, Megaphone, MessagesSquare, Newspaper, Package, Palette, PanelLeft, PanelTop, PieChart, Plug,
   Search, Share2, Shapes, ShoppingBag, Sparkles, Star, Swords, Target, Trash2, TrendingUp, Trophy, UserRound, Users, Wrench,
@@ -23,7 +23,7 @@ const ICONS: Record<string, LucideIcon> = {
   "": Home, ads: Megaphone, agencies: Briefcase, apps: LayoutGrid, articles: Newspaper, best: Trophy, buckets: Layers,
   build: Hammer, dashboard: LayoutDashboard, categories: Shapes, charts: BarChart3, collections: Library, communities: MessagesSquare,
   companies: Building2, competitors: Swords, countries: Globe, designs: Palette, events: CalendarDays,
-  favorites: Heart, featured: Star, founders: UserRound, funding: CircleDollarSign, ideas: Lightbulb, "idea-generator": Lightbulb,
+  favorites: Heart, featured: Star, founders: UserRound, funding: CircleDollarSign, ideas: Lightbulb, "idea-generator": Lightbulb, "saved-searches": Bookmark,
   industries: Factory, investors: Landmark, keywords: KeyRound, markets: Globe, models: Cpu, "new-releases": Sparkles,
   news: Newspaper, newsletter: Mail, niches: Target, people: Users, "physical-products": Package, plugins: Plug,
   products: Package, ranks: Search, removed: Trash2, research: FlaskConical, resources: BookOpen, services: Wrench,
@@ -41,7 +41,7 @@ const DETAILS: Record<string, string> = {
   charts: "Rankings at a glance", collections: "Lists to start from", communities: "Places where people gather", companies: "Who is behind the products",
   competitors: "Compare the alternatives", countries: "Browse by country", dashboard: "Your saved items and settings", designs: "Design inspiration",
   events: "Upcoming events", favorites: "What you have saved", featured: "Picked by our team", founders: "The people behind the products",
-  funding: "Latest funding rounds", ideas: "Ideas worth building", "idea-generator": "Come up with something new", industries: "Industry by industry",
+  funding: "Latest funding rounds", ideas: "Ideas worth building", "idea-generator": "Come up with something new", "saved-searches": "Your saved queries and results", industries: "Industry by industry",
   investors: "Funds and angels", keywords: "What people search for", markets: "The big picture", models: "Compare foundation models",
   "new-releases": "Just launched", news: "Latest headlines", newsletter: "Updates by email", niches: "Narrow, specific needs",
   people: "Influencers and operators", "physical-products": "Hardware and devices", plugins: "Extensions and add-ons", products: "Browse the products",
