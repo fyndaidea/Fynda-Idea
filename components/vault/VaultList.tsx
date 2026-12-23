@@ -1,5 +1,6 @@
 "use client";
 
+import { Frame } from "@/components/ui/page-frame";
 import { ListTools } from "@/components/ui/list-tools";
 import { ToolbarAction } from "@/components/ui/toolbar-action";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -41,8 +42,7 @@ function Projects() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
-      <h1 className="text-2xl font-bold tracking-tight">Venture Vault</h1>
+    <Frame title="Venture Vault" description="Plan, build and track your own projects. Only you can see them.">
       {projects?.length ? <ToolbarAction label={adding ? "Close" : "New project"} icon={adding ? "close" : "add"} pressed={adding} onClick={() => setAdding(!adding)} /> : null}
       {adding || projects?.length === 0 ? (
         <form onSubmit={create} className="mt-4 flex max-w-xl gap-2">
@@ -92,7 +92,7 @@ function Projects() {
           </ul>
         </ListTools>
       ) : null}
-    </div>
+    </Frame>
   );
 }
 

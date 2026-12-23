@@ -1,5 +1,6 @@
 "use client";
 
+import { Frame } from "@/components/ui/page-frame";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -34,13 +35,14 @@ export function SignedIn({ children }: { children: (userId: string) => ReactNode
   if (loading) return <p className={`p-6 text-sm ${muted}`}>Loading…</p>;
   if (!user) {
     return (
-      <div className="mx-auto max-w-md px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold">Venture Vault</h1>
-        <p className={`mt-2 text-sm ${muted}`}>Plan, build and track your own projects. Only you can see them.</p>
-        <Link href={`/login?next=${encodeURIComponent(pathname)}`} className={`${primary} mt-5 inline-flex items-center`}>
-          Sign in
-        </Link>
-      </div>
+      <Frame title="Venture Vault">
+        <div className="py-12 text-center">
+          <p className={`mt-2 text-sm ${muted}`}>Plan, build and track your own projects. Only you can see them.</p>
+          <Link href={`/login?next=${encodeURIComponent(pathname)}`} className={`${primary} mt-5 inline-flex items-center`}>
+            Sign in
+          </Link>
+        </div>
+      </Frame>
     );
   }
   const userId = String(user.id ?? user.email);

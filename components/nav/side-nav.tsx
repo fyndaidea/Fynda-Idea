@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -273,7 +273,7 @@ function watchTabbing() {
 type Tip = { label: string; detail?: string; Icon: LucideIcon; top: number; arrow: number; rail?: boolean };
 
 /** Rail icons for the usual section names; any other section borrows its first link's icon. */
-const SECTION_ICONS: Record<string, LucideIcon> = { Products: Package, Ecosystem: Building2, Browse: Shapes, Learn: BookOpen };
+const SECTION_ICONS: Record<string, LucideIcon> = { Products: Package, Ecosystem: Building2, Explore: Shapes, Learn: BookOpen };
 
 /** The navigation as a rail of sections whose panel opens on request. Settings can move it to the header. */
 export function SideNav({ sections, brand }: { sections: SideSection[]; brand: ReactNode }) {
@@ -283,6 +283,7 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
   const open = wide && preference;
   // The section picked on the rail; until then the panel shows the one holding the current page.
   const pathname = usePathname();
+  const router = useRouter();
   const [pick, setPick] = useState<{ path: string; index: number } | null>(null);
   // "More" is not a section: its links sit on the rail themselves.
   const groups = sections.filter((section) => section.links.length && section.label !== "More");
@@ -371,6 +372,9 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                           setPick({ path: pathname, index });
                           // A second click on the open section closes the panel.
                           setCollapsed(openHere);
+                          // Coming from elsewhere, opening a section also opens its first page.
+                          const first = section.links[0]!;
+                          if (!openHere && index !== current) router.push(first.href);
                         }}
                         {...(openHere ? {} : tipProps({ label: name, detail: section.links.map((link) => link.label).join(", "), Icon, rail: true }))}
                       >

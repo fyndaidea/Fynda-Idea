@@ -1,5 +1,6 @@
 "use client";
 
+import { Frame } from "@/components/ui/page-frame";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Trash2 } from "lucide-react";
 import Link from "next/link";
@@ -470,7 +471,7 @@ function Workspace({ id }: { id: string }) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+    <Frame>
       <Link href="/vault" className={`text-[13px] ${muted} hover:underline`}>
         ← Venture Vault
       </Link>
@@ -530,7 +531,7 @@ function Workspace({ id }: { id: string }) {
           </div>
         </>
       )}
-    </div>
+    </Frame>
   );
 }
 

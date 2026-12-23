@@ -35,6 +35,7 @@ function buildNav(v: SiteNavVisibility): NavLeaf[] {
       match: (p) => p === "/categories" || p.startsWith("/categories/"),
     });
   }
+  entries.push({ href: "/build", label: "Build", match: (p) => p === "/build" });
   entries.push({ href: "/vault", label: "Venture Vault", match: (p) => p === "/vault" || p.startsWith("/vault/") });
   entries.push({ href: "/store", label: "Store", match: (p) => p === "/store" || p.startsWith("/store/") });
   if (v.showCollections) {
