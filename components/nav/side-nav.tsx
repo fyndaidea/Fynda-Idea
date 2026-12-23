@@ -4,13 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import {
-  ArrowDownRight, ArrowUpRight, BarChart3, BookOpen, Bookmark, Briefcase, Building2, CalendarDays, 
-  Circle, CircleDollarSign, Cpu, Factory, FlaskConical, Globe, Hammer, Heart, Home, KeyRound, Landmark, Layers,
-  LayoutDashboard, LayoutGrid, Library, Lightbulb, Mail, Megaphone, MessagesSquare, Newspaper, Package, Palette, PanelLeft, PanelTop, PieChart, Plug,
-  Search, Share2, Shapes, ShoppingBag, Sparkles, Star, Swords, Target, Trash2, TrendingUp, Trophy, UserRound, Users, Wrench,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, BarChart3, BookOpen, Bookmark, Briefcase, Building2, CalendarDays, Circle, CircleDollarSign, Cpu, Factory, FlaskConical, Globe, Hammer, Heart, Home, KeyRound, Landmark, Layers, LayoutDashboard, LayoutGrid, Library, Lightbulb, Mail, Megaphone, MessagesSquare, Newspaper, Package, Palette, PanelLeft, PanelTop, PieChart, Plug, Search, Share2, Shapes, ShoppingBag, Sparkles, Star, Swords, Target, Trash2, TrendingUp, Trophy, UserRound, Users, Wrench, type LucideIcon, Store } from "lucide-react";
 import { IconTooltips } from "@/components/nav/icon-tooltips";
 import { createClient } from "@/lib/supabase/client";
 
@@ -273,7 +267,7 @@ function watchTabbing() {
 type Tip = { label: string; detail?: string; Icon: LucideIcon; top: number; arrow: number; rail?: boolean };
 
 /** Rail icons for the usual section names; any other section borrows its first link's icon. */
-const SECTION_ICONS: Record<string, LucideIcon> = { Products: Package, Ecosystem: Building2, Explore: Shapes, Learn: BookOpen, Solutions: Wrench, Money: CircleDollarSign, Care: Heart, Formats: Layers, People: Users, Channels: Megaphone };
+const SECTION_ICONS: Record<string, LucideIcon> = { Products: Package, Ecosystem: Building2, Explore: Shapes, Learn: BookOpen, Solutions: Wrench, Money: CircleDollarSign, Care: Heart, Formats: Layers, People: Users, Channels: Megaphone, Companies: Briefcase, Businesses: Store };
 
 /** The navigation as a rail of sections whose panel opens on request. Settings can move it to the header. */
 export function SideNav({ sections, brand }: { sections: SideSection[]; brand: ReactNode }) {

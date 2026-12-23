@@ -68,7 +68,7 @@ export default async function CategoryDetailPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collection) }}
       />
-      <div className="mx-auto w-full max-w-[1280px] px-4 pb-12 pt-3 sm:pt-5">
+      <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-3 sm:px-5 lg:px-6">
         <nav className="mb-4 text-[13px] text-[color:var(--muted)]">
           <Link href="/" className="hover:text-[color:var(--foreground)]">
             Home

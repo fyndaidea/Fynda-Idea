@@ -17,7 +17,7 @@ export default async function CollectionsPage() {
 
   return (
     <main className="bg-[color:var(--background)]">
-      <div className="mx-auto w-full max-w-[1280px] px-4 pb-12 pt-6 sm:pt-8">
+      <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 sm:px-5 lg:px-6 lg:pt-5">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className={pageTitleClass}>Collections</h1>

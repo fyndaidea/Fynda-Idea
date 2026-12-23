@@ -5,7 +5,7 @@ import { pageDescClass, pageTitleClass } from "@/lib/ui-classes";
 export function Frame({ title, description, children }: { title?: string; description?: string; children: ReactNode }) {
   return (
     <div className="bg-[color:var(--background)]">
-      <div className="mx-auto w-full max-w-[1280px] px-4 pb-12 pt-6 sm:pt-8">
+      <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 sm:px-5 lg:px-6 lg:pt-5">
         {title ? (
           <div className="mb-8">
             <h1 className={pageTitleClass}>{title}</h1>

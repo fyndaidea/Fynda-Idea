@@ -11,7 +11,7 @@ export function Container({
 }: ComponentProps<"div">) {
   return (
     <div
-      className={cx("mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10", className)}
+      className={cx("mx-auto w-full max-w-7xl px-4 sm:px-5 lg:px-6", className)}
       {...props}
     />
   );

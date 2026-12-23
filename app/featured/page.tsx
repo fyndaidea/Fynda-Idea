@@ -14,7 +14,7 @@ export default async function FeaturedPage() {
 
   return (
     <main className="bg-[color:var(--background)]">
-      <div className="mx-auto w-full max-w-[1280px] px-4 pb-12 pt-6 sm:pt-8">
+      <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 sm:px-5 lg:px-6 lg:pt-5">
         <div className="mb-8">
           <h1 className={pageTitleClass}>Featured</h1>
           <p className={`${pageDescClass} max-w-2xl text-[15px] leading-6`}>Ideas hand-picked by the Fynda team.</p>
