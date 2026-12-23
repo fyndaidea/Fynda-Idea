@@ -286,6 +286,11 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
   const router = useRouter();
   const [pick, setPick] = useState<{ path: string; index: number } | null>(null);
   // "More" is not a section: its links sit on the rail themselves.
+  // The highlight follows the click: a link's own `active` only changes once the next page has loaded.
+  const [going, setGoing] = useState<{ from: string; href: string } | null>(null);
+  if (going && going.from !== pathname) setGoing(null);
+  const isActive = (link: SideLink) => (going?.from === pathname ? link.href === going.href : Boolean(link.active));
+  const go = (href: string) => setGoing({ from: pathname, href });
   const groups = sections.filter((section) => section.links.length && section.label !== "More");
   const more = sections.find((section) => section.label === "More")?.links ?? [];
   // Every app gets a Home at the top of the rail, whether or not its own menu lists one.
@@ -293,9 +298,9 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
   const direct = hasHome ? more : [{ href: "/", label: "Home", active: pathname === "/" }, ...more];
   const home = direct.filter((link) => link.href === "/");
   const rest = direct.filter((link) => link.href !== "/");
-  const current = groups.findIndex((section) => section.links.some((link) => link.active));
+  const current = groups.findIndex((section) => section.links.some(isActive));
   // A pick is for the page it was made on, so the panel follows the next page.
-  const onRail = current < 0 && direct.some((link) => link.active);
+  const onRail = current < 0 && direct.some(isActive);
   const shown = pick?.path === pathname && pick.index < groups.length ? pick.index : onRail ? -1 : Math.max(0, current);
   const panel = !collapsed && shown >= 0;
   // The callout for the item under the pointer or holding focus.
@@ -330,10 +335,13 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
           hideTip();
           link.onClick?.(event);
           // A page without a sub menu closes the open panel straight away, not once the page has loaded.
-          if (!event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) setPick({ path: pathname, index: -1 });
+          if (!event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+            go(link.href);
+            setPick({ path: pathname, index: -1 });
+          }
         }}
-        aria-current={link.active ? "page" : undefined}
-        data-current={link.active || undefined}
+        aria-current={isActive(link) ? "page" : undefined}
+        data-current={isActive(link) || undefined}
         className="side-nav-section-button side-nav-direct"
         {...tipProps({ label: link.label, detail: link.description ?? DETAILS[segmentOf(link.href)], Icon, rail: true })}
       >
@@ -374,7 +382,10 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                           setCollapsed(openHere);
                           // Coming from elsewhere, opening a section also opens its first page.
                           const first = section.links[0]!;
-                          if (!openHere && index !== current) router.push(first.href);
+                          if (!openHere && index !== current) {
+                            go(first.href);
+                            router.push(first.href);
+                          }
                         }}
                         {...(openHere ? {} : tipProps({ label: name, detail: section.links.map((link) => link.label).join(", "), Icon, rail: true }))}
                       >
@@ -415,8 +426,9 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                               onClick={(event) => {
                                 hideTip();
                                 link.onClick?.(event);
+                                if (!event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) go(link.href);
                               }}
-                              aria-current={link.active ? "page" : undefined}
+                              aria-current={isActive(link) ? "page" : undefined}
                               className="side-nav-link"
                               {...tipProps({ label: link.label, detail: link.description ?? DETAILS[segmentOf(link.href)], Icon })}
                             >
