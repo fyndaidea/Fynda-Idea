@@ -198,8 +198,8 @@ html[data-side-anim] .side-nav[data-panel] .side-nav-section { animation:side-na
 @media (prefers-reduced-motion: reduce) { .side-nav, .side-nav *, .side-nav-tip, html[data-side-anim] body { transition:none !important; animation:none !important; } }
 `;
 
-/** Pages whose heading is more than a title: the home page, the dashboard masthead and the store front. */
-const KEEPS_HEADING = ["/", "/dashboard", "/store"];
+/** Pages that keep their own heading: home, the dashboard masthead, the store front and Build. */
+const KEEPS_HEADING = ["/", "/dashboard", "/store", "/build"];
 
 /** Hides the heading of a page the sidebar links to, with its subline and rule, and returns what it said. */
 function liftHeading(): string | null {

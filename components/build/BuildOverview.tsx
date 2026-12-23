@@ -32,12 +32,20 @@ const FAQ = [
 const POINTS = ["Five sprints, idea to launch", "Built with AI coding tools", "You own what you build", "A computer and an AI tool to start"];
 
 const CARD = "rounded-2xl border border-[color:var(--card-border)] bg-[color:var(--card)]";
-const MUTED = "text-[color:var(--muted)]";
+const MUTED = "text-[color:var(--muted-foreground,var(--muted))]";
 const Heading = ({ children }: { children: string }) => <h2 className="mb-3 text-[18px] font-bold tracking-tight">{children}</h2>;
 
 /** The offer stays in view on the left while the detail scrolls on the right. */
 export function BuildOverview({ inspiration }: { inspiration?: ReactNode }) {
   return (
+    // Carries its own margins and title, so the page matches in every Fynda app.
+    <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 sm:px-5 lg:px-6 lg:pt-5">
+    <header className="mb-5 border-b border-[color:var(--card-border)] pb-6">
+      <h1 className="text-2xl font-bold tracking-tight text-[color:var(--foreground)] md:text-[1.75rem]">Build</h1>
+      <p className={`mt-1.5 max-w-2xl text-[15px] leading-relaxed ${MUTED}`}>
+        Ship your first app in five sprints. A community cohort on Skool that takes you from idea to App Store with AI tools.
+      </p>
+    </header>
     <div className="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
       <aside className={`${CARD} p-5 lg:sticky lg:top-20`}>
         <h2 className="text-[22px] font-bold leading-tight tracking-tight">Ship your first app</h2>
@@ -114,6 +122,7 @@ export function BuildOverview({ inspiration }: { inspiration?: ReactNode }) {
           </div>
         </section>
       </div>
+    </div>
     </div>
   );
 }
