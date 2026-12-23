@@ -273,7 +273,7 @@ function watchTabbing() {
 type Tip = { label: string; detail?: string; Icon: LucideIcon; top: number; arrow: number; rail?: boolean };
 
 /** Rail icons for the usual section names; any other section borrows its first link's icon. */
-const SECTION_ICONS: Record<string, LucideIcon> = { Products: Package, Ecosystem: Building2, Explore: Shapes, Learn: BookOpen };
+const SECTION_ICONS: Record<string, LucideIcon> = { Products: Package, Ecosystem: Building2, Explore: Shapes, Learn: BookOpen, Solutions: Wrench, Money: CircleDollarSign, Care: Heart, Formats: Layers, People: Users };
 
 /** The navigation as a rail of sections whose panel opens on request. Settings can move it to the header. */
 export function SideNav({ sections, brand }: { sections: SideSection[]; brand: ReactNode }) {
