@@ -285,14 +285,16 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
   const pathname = usePathname();
   const router = useRouter();
   const [pick, setPick] = useState<{ path: string; index: number } | null>(null);
-  // "More" is not a section: its links sit on the rail themselves.
   // The highlight follows the click: a link's own `active` only changes once the next page has loaded.
   const [going, setGoing] = useState<{ from: string; href: string } | null>(null);
   if (going && going.from !== pathname) setGoing(null);
   const isActive = (link: SideLink) => (going?.from === pathname ? link.href === going.href : Boolean(link.active));
   const go = (href: string) => setGoing({ from: pathname, href });
-  const groups = sections.filter((section) => section.links.length && section.label !== "More");
-  const more = sections.find((section) => section.label === "More")?.links ?? [];
+  // Buckets has its own button in the header, so the sidebar leaves it out.
+  const listed = sections.map((section) => ({ ...section, links: section.links.filter((link) => !/^\/buckets\b|[?&]section=buckets\b/.test(link.href)) }));
+  // "More" is not a section: its links sit on the rail themselves.
+  const groups = listed.filter((section) => section.links.length && section.label !== "More");
+  const more = listed.find((section) => section.label === "More")?.links ?? [];
   // Every app gets a Home at the top of the rail, whether or not its own menu lists one.
   const hasHome = sections.some((section) => section.links.some((link) => link.href === "/"));
   const direct = hasHome ? more : [{ href: "/", label: "Home", active: pathname === "/" }, ...more];

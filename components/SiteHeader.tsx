@@ -108,8 +108,8 @@ export default function SiteHeader({ navVisibility }: { navVisibility: SiteNavVi
         <div className="flex-1" />
 
         <div className="relative z-10 flex shrink-0 items-center gap-1 sm:gap-2">
-          <ModeSwitcher />
           <SiteSearchTrigger />
+          <ModeSwitcher />
           <DialogToggle />
           <RefreshButton />
           <HeaderPreferencesButton />
