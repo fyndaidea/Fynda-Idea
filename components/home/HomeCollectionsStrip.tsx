@@ -7,7 +7,7 @@ export default async function HomeCollectionsStrip() {
   if (collections.length === 0) return null;
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-5 pb-3 pt-4 sm:px-8 lg:px-10">
+    <section className="mx-auto w-full max-w-7xl px-4 pb-3 pt-4 sm:px-5 lg:px-6">
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[color:var(--muted)]">

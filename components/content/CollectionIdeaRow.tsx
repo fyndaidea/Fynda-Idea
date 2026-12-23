@@ -1,3 +1,5 @@
+"use client";
+
 import { SquareCard } from "@/components/ui/square-card";
 import { IdeaPreviewLink } from "@/components/directory/IdeaPreviewLink";
 

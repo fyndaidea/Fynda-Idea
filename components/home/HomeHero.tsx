@@ -28,7 +28,7 @@ export default function HomeHero({
 
   return (
     <section className="border-b border-[color:var(--card-border)] bg-[color:var(--card)]">
-      <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-5 sm:py-10 lg:px-6">
         <div
           className={
             hasSpotlight
