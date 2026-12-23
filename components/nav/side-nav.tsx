@@ -397,13 +397,14 @@ export function SideNav({ sections, brand }: { sections: SideSection[]; brand: R
                     );
                   })}
                   {rest.map(renderDirect)}
-                  {groups.length ? (
+                  {/* Only a section with a sub menu has a panel to open or close. */}
+                  {panel || current >= 0 ? (
                   <button
                     type="button"
                     className="side-nav-line"
                     onClick={() => {
                       hideTip();
-                      if (shown < 0) setPick({ path: pathname, index: 0 });
+                      if (shown < 0) setPick({ path: pathname, index: current });
                       setCollapsed(panel);
                     }}
                     aria-expanded={panel}
