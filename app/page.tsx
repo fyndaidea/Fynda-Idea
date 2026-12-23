@@ -1,3 +1,4 @@
+import HomeBrandLoader from "@/components/brand/HomeBrandLoader";
 import HomeCategoriesStrip from "@/components/home/HomeCategoriesStrip";
 import HomeCollectionsStrip from "@/components/home/HomeCollectionsStrip";
 import HomeHero from "@/components/home/HomeHero";
@@ -18,21 +19,23 @@ export default async function Home() {
   ]);
 
   return (
-    <main className="relative">
-      <HomeHero
-        ideaCount={ideaCount}
-        categoryCount={categoryCount}
-        collectionCount={collectionCount}
-        ideas={heroIdeas}
-      />
-      <ModeSections
-        surface="home"
-        blocks={{
-          "home-collections": <HomeCollectionsStrip />,
-          "home-categories": <HomeCategoriesStrip />,
-          "home-ideas": <HomeTopIdeasStrip />,
-        }}
-      />
-    </main>
+    <HomeBrandLoader>
+      <main className="relative">
+        <HomeHero
+          ideaCount={ideaCount}
+          categoryCount={categoryCount}
+          collectionCount={collectionCount}
+          ideas={heroIdeas}
+        />
+        <ModeSections
+          surface="home"
+          blocks={{
+            "home-collections": <HomeCollectionsStrip />,
+            "home-categories": <HomeCategoriesStrip />,
+            "home-ideas": <HomeTopIdeasStrip />,
+          }}
+        />
+      </main>
+    </HomeBrandLoader>
   );
 }

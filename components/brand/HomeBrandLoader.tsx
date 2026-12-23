@@ -3,13 +3,11 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import SiteLogo from "@/components/brand/SiteLogo";
-import { PRODUCT_NAME } from "@/lib/brand/product";
 
 const BOUNCE_MS = 2000;
 const MORPH_MS = 700;
 const HOLD_MS = 700;
 const EXIT_MS = 350;
-const SEEN_KEY = "fynda-home-loader-seen";
 
 type Phase = "bounce" | "morph" | "hold" | "exit" | "done";
 
@@ -17,20 +15,17 @@ type Props = {
   children: React.ReactNode;
 };
 
+// Module state resets on every full page load, so the loader plays on each load and refresh but not
+// when you navigate back to Home inside the app. (It used to be a sessionStorage flag, which hid it
+// for the rest of the tab's session after the first play.)
+let playedThisLoad = false;
+
 function readSeen(): boolean {
-  try {
-    return window.sessionStorage.getItem(SEEN_KEY) === "1";
-  } catch {
-    return false;
-  }
+  return playedThisLoad;
 }
 
 function markSeen() {
-  try {
-    window.sessionStorage.setItem(SEEN_KEY, "1");
-  } catch {
-    /* ignore */
-  }
+  playedThisLoad = true;
 }
 
 function HomeLoaderOverlay({ phase }: { phase: Exclude<Phase, "done"> }) {
@@ -42,7 +37,7 @@ function HomeLoaderOverlay({ phase }: { phase: Exclude<Phase, "done"> }) {
       className={`home-loader home-loader--${phase}`}
       role="status"
       aria-live="polite"
-      aria-label={`Loading ${PRODUCT_NAME}`}
+      aria-label="Loading Fynda"
     >
       <div className="home-loader__stage" aria-hidden>
         {showDots ? (
@@ -66,7 +61,7 @@ function HomeLoaderOverlay({ phase }: { phase: Exclude<Phase, "done"> }) {
   );
 }
 
-/** Home-only loader: bouncing dots morph into the Fynda wordmark. Once per browser session. */
+/** Home-only loader: bouncing dots morph into the Fynda wordmark. Plays once per full page load. */
 export default function HomeBrandLoader({ children }: Props) {
   const [phase, setPhase] = useState<Phase>("bounce");
   const [skipChecked, setSkipChecked] = useState(false);
