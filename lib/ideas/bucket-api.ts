@@ -6,7 +6,7 @@ import { BucketError } from "@/lib/db/idea-buckets-db";
 import { BUCKET_NAME_MAX } from "./buckets";
 
 export const bucketHeaders = { "Cache-Control": "private, no-store", Vary: "Cookie, Authorization" };
-export const bucketIdSchema = z.string().uuid();
+export const bucketIdSchema = z.guid();
 export const bucketNameSchema = z.string().trim().min(1).max(BUCKET_NAME_MAX);
 
 export function bucketJson(body: unknown, status = 200) {

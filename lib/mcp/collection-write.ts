@@ -99,7 +99,7 @@ export async function mcpCreateCollection(input: z.infer<typeof mcpCreateCollect
 }
 
 export const mcpUpdateCollectionInputSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.guid().optional(),
   slug: z.string().optional(),
   title: z.string().optional(),
   description: z.string().optional(),
@@ -151,7 +151,7 @@ export async function mcpUpdateCollection(input: z.infer<typeof mcpUpdateCollect
 }
 
 export const mcpDeleteCollectionInputSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.guid().optional(),
   slug: z.string().optional(),
 });
 

@@ -18,7 +18,7 @@ export const mcpCreateIdeaSchema = z.object({
   status: z.enum(["draft", "published"]).optional(),
   featured: z.boolean().optional(),
   score: z.number().int().min(0).max(100).optional(),
-  category_ids: z.array(z.string().uuid()).optional(),
+  category_ids: z.array(z.guid()).optional(),
   tags: z.array(z.string()).optional(),
   highlights: z.array(z.string()).optional(),
   author_name: z.string().nullable().optional(),
@@ -52,7 +52,7 @@ export async function mcpCreateIdea(input: z.infer<typeof mcpCreateIdeaSchema>) 
 }
 
 export const mcpUpdateIdeaInputSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.guid().optional(),
   slug: z.string().optional(),
   title: z.string().optional(),
   summary: z.string().optional(),
@@ -60,7 +60,7 @@ export const mcpUpdateIdeaInputSchema = z.object({
   status: z.enum(["draft", "published"]).optional(),
   featured: z.boolean().optional(),
   score: z.number().int().min(0).max(100).optional(),
-  category_ids: z.array(z.string().uuid()).optional(),
+  category_ids: z.array(z.guid()).optional(),
   tags: z.array(z.string()).optional(),
   highlights: z.array(z.string()).optional(),
   author_name: z.string().nullable().optional(),
@@ -109,7 +109,7 @@ export async function mcpUpdateIdea(input: z.infer<typeof mcpUpdateIdeaSchema>) 
 }
 
 export const mcpDeleteIdeaInputSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.guid().optional(),
   slug: z.string().optional(),
 });
 

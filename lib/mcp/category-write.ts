@@ -93,7 +93,7 @@ export async function mcpCreateCategory(input: z.infer<typeof mcpCreateCategoryS
 }
 
 export const mcpUpdateCategoryInputSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.guid().optional(),
   slug: z.string().optional(),
   name: z.string().optional(),
   description: z.string().optional(),
@@ -138,7 +138,7 @@ export async function mcpUpdateCategory(input: z.infer<typeof mcpUpdateCategoryS
 }
 
 export const mcpDeleteCategoryInputSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.guid().optional(),
   slug: z.string().optional(),
 });
 
